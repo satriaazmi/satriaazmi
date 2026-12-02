@@ -18,6 +18,7 @@ export interface Project {
   screenshot?: string;
   tags?: string[];
   url: string;
+  ctaLabel?: string;
   repoUrl?: string;
   repoNote?: string;
 }
@@ -110,5 +111,19 @@ export const PROJECTS: Project[] = [
     tags: ['Network DEA', 'Simar-Wilson & SHAP'],
     url: 'https://riceflowdek-uetc.vercel.app/',
     screenshot: '/projects/riceflow.webp',
+  },
+  {
+    id: 'kompas-terdidik',
+    title: 'KOMPAS TERDIDIK',
+    subtitle: 'Educated Unemployment & Vocational Mismatch Dashboard',
+    description:
+      'Analyzes educated unemployment across 35 Central Java regencies and cities from 2020-2024 BPS panel data. Pairs K-Medoids (PAM) clustering and Random Effects panel regression with a 3-lever policy simulator in Power BI.',
+    year: '2026',
+    context: 'DAC Data Slayer 4.0, team project',
+    tags: ['Power BI', 'Panel Econometrics', 'K-Medoids'],
+    url: 'https://github.com/satriaazmi/dac-dataslayer4-jateng',
+    ctaLabel: 'Open Repository',
+    screenshot: '/projects/kompas-terdidik.webp',
+    repoUrl: 'https://github.com/satriaazmi/dac-dataslayer4-jateng',
   },
 ];

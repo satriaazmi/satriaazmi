@@ -86,12 +86,12 @@ export function ProjectCard({ project, mirrored }: ProjectCardProps) {
               FOCUS_RING
             )}
           >
-            <span>Open Dashboard</span>
+            <span>{project.ctaLabel ?? 'Open Dashboard'}</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="sr-only">(opens in a new tab)</span>
           </a>
 
-          {project.repoUrl && (
+          {project.repoUrl && project.repoUrl !== project.url && (
             <a
               href={project.repoUrl}
               target="_blank"
