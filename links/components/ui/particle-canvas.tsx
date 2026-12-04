@@ -17,13 +17,13 @@ export interface ParticleCanvasProps {
 const TAU = Math.PI * 2;
 
 export function ParticleCanvas({
-  pointerSize = 3.5,
+  pointerSize = 3,
   pointerColor = '#8ab4f8',
-  particles = 220,
-  particleBaseLight = 6,
-  particleAddedLight = 34,
-  sourceBaseDist = 140,
-  sourceVariedDist = 60,
+  particles = 380,
+  particleBaseLight = 30,
+  particleAddedLight = 42,
+  sourceBaseDist = 260,
+  sourceVariedDist = 90,
   enableTrails = false,
   className = 'w-full h-full block',
 }: ParticleCanvasProps) {
@@ -47,20 +47,21 @@ export function ParticleCanvas({
 
     const opts = {
       particles,
-      particleBaseSize: 3.4,
-      particleAddedSize: 1.2,
-      particleMaxSize: 5,
+      particleMinSize: 0.95,
+      particleBaseSize: 3.1,
+      particleAddedSize: 1.1,
+      particleMaxSize: 4.5,
       particleBaseLight,
       particleAddedLight,
-      particleBaseBaseAngSpeed: 0.001,
-      particleAddedBaseAngSpeed: 0.001,
-      particleBaseVariedAngSpeed: 0.0005,
-      particleAddedVariedAngSpeed: 0.0005,
-      sourceBaseAngSpeed: -0.009,
-      sourceVariedAngSpeed: 0.0045,
+      particleBaseBaseAngSpeed: 0.0009,
+      particleAddedBaseAngSpeed: 0.0009,
+      particleBaseVariedAngSpeed: 0.00045,
+      particleAddedVariedAngSpeed: 0.00045,
+      sourceBaseAngSpeed: -0.008,
+      sourceVariedAngSpeed: 0.004,
       sourceBaseDist,
       sourceVariedDist,
-      repaintColor: 'rgba(8, 10, 15, 0.14)',
+      repaintColor: 'rgba(8, 10, 15, 0.28)',
       enableTrails,
     };
 
@@ -82,8 +83,8 @@ export function ParticleCanvas({
           opts.particleBaseVariedAngSpeed +
           opts.particleAddedVariedAngSpeed * Math.random();
         this.size = opts.particleBaseSize + opts.particleAddedSize * Math.random();
-        // Harmonize orbital particle hues to the Google Blue (212-222) and Google Red (356-8) palette
-        const isRed = Math.random() < 0.32;
+        // Harmonize orbital particle hues to Google Blue (212-222) and Google Red (356-8)
+        const isRed = Math.random() < 0.34;
         this.hue = isRed ? (356 + Math.random() * 12) % 360 : 212 + Math.random() * 12;
       }
 
@@ -100,20 +101,20 @@ export function ParticleCanvas({
         const dy = y - srcY;
         const squareDist = dx * dx + dy * dy;
         const sizeProp = Math.sqrt(scaleDim) / Math.sqrt(squareDist + 1);
+        const proximity = Math.min(1, sizeProp * 2.2);
         const light = Math.min(
           74,
-          opts.particleBaseLight + sizeProp * opts.particleAddedLight
+          opts.particleBaseLight + proximity * opts.particleAddedLight
+        );
+        const alpha = 0.42 + proximity * 0.46;
+        const radius = Math.max(
+          opts.particleMinSize,
+          Math.min(this.size * sizeProp * 1.45, opts.particleMaxSize)
         );
 
-        ctx!.fillStyle = `hsla(${this.hue.toFixed(1)}, 82%, ${light.toFixed(1)}%, 0.78)`;
+        ctx!.fillStyle = `hsla(${this.hue.toFixed(1)}, 82%, ${light.toFixed(1)}%, ${alpha.toFixed(2)})`;
         ctx!.beginPath();
-        ctx!.arc(
-          x,
-          y,
-          Math.min(this.size * sizeProp, opts.particleMaxSize),
-          0,
-          TAU
-        );
+        ctx!.arc(x, y, radius, 0, TAU);
         ctx!.fill();
       }
     }
@@ -132,8 +133,9 @@ export function ParticleCanvas({
           const dist =
             opts.sourceBaseDist +
             Math.sin(this.rad * 5 + tick / 100) * opts.sourceVariedDist;
-          this.x = dist * Math.cos(this.rad);
-          this.y = dist * Math.sin(this.rad);
+          // Slightly wider horizontal sweep so light also touches the dark side margins
+          this.x = dist * 1.35 * Math.cos(this.rad);
+          this.y = dist * 0.85 * Math.sin(this.rad);
         }
 
         ctx!.fillStyle = pointerColor;
@@ -146,6 +148,13 @@ export function ParticleCanvas({
     const particlesArr: ParticleItem[] = [];
     let tick = 0;
 
+    const populateParticles = () => {
+      particlesArr.length = 0;
+      for (let i = 0; i < opts.particles; i++) {
+        particlesArr.push(new ParticleItem());
+      }
+    };
+
     const resizeCanvas = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
@@ -156,7 +165,9 @@ export function ParticleCanvas({
       c.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       scaleDim = Math.min(width, height);
-      spreadRadius = Math.max(width, height) * 0.62;
+      spreadRadius = Math.max(width, height) * 0.58;
+
+      populateParticles();
 
       ctx.globalCompositeOperation = 'source-over';
       ctx.fillStyle = '#080a0f';
@@ -166,9 +177,6 @@ export function ParticleCanvas({
     resizeCanvas();
 
     const drawStaticFrame = () => {
-      while (particlesArr.length < opts.particles) {
-        particlesArr.push(new ParticleItem());
-      }
       ctx.globalCompositeOperation = 'source-over';
       ctx.fillStyle = '#080a0f';
       ctx.fillRect(0, 0, width, height);
@@ -191,17 +199,16 @@ export function ParticleCanvas({
 
       rafId = window.requestAnimationFrame(anim);
       tick++;
-      if (!opts.enableTrails) ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = opts.repaintColor;
-      ctx.fillRect(0, 0, width, height);
-      ctx.globalCompositeOperation = 'lighter';
-
-      if (particlesArr.length < opts.particles) {
-        particlesArr.push(new ParticleItem());
-        if (particlesArr.length < opts.particles) {
-          particlesArr.push(new ParticleItem());
-        }
+      if (!opts.enableTrails) {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#080a0f';
+        ctx.fillRect(0, 0, width, height);
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = opts.repaintColor;
+        ctx.fillRect(0, 0, width, height);
       }
+      ctx.globalCompositeOperation = 'lighter';
 
       ctx.save();
       ctx.translate(width / 2, height / 2);

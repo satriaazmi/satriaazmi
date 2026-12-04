@@ -289,6 +289,13 @@ export const VOLUNTEER: VolunteerEntry[] = [
 
 export const AWARDS: AwardEntry[] = [
   {
+    id: 'baktibca-best-performer-2026',
+    year: '2026',
+    month: 'Sep',
+    title: 'Best Performer, National Summit 2026 Delegate (Universitas Diponegoro)',
+    issuer: 'Beasiswa BaktiBCA',
+  },
+  {
     id: 'gelar-rasa-2026',
     year: '2026',
     title: '3rd Place, Dashboard Analysis (Roots to Clarity)',
