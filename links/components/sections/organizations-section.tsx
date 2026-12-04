@@ -24,7 +24,7 @@ export function OrganizationsSection({ groups }: { groups: OrgGroup[] }) {
             <header>
               <h3
                 id={`org-${group.id}`}
-                className="font-display text-xl font-medium leading-tight text-ink sm:text-2xl"
+                className="font-display text-xl font-bold leading-tight tracking-[-0.02em] text-ink sm:text-2xl"
               >
                 {group.name}
               </h3>

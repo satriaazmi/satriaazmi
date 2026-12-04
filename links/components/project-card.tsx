@@ -53,7 +53,7 @@ export function ProjectCard({ project, mirrored }: ProjectCardProps) {
 
         <h3
           id={`mission-${project.id}-title`}
-          className="mt-3 font-display text-2xl font-medium leading-tight tracking-tight text-ink sm:text-[1.875rem]"
+          className="mt-3 font-display text-2xl font-bold leading-tight tracking-[-0.025em] text-ink sm:text-[1.85rem]"
         >
           {project.title}
         </h3>

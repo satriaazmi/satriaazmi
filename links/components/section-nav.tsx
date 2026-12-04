@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUp, ChevronDown } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export interface NavItem {
@@ -11,20 +12,26 @@ export interface NavItem {
 
 interface SectionNavProps {
   items: NavItem[];
+  /** Controls the smooth delayed reveal after the dark slide-up transition settles. */
+  visible: boolean;
 }
 
 const FOCUS_RING =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
+const EASE = [0.16, 1, 0.3, 1] as const;
+
 /**
- * Sticky section index inside the dark portfolio panel.
- * No theme toggle: the landing hero is fixed white and the scrolled body is fixed dark.
+ * Dark portfolio navbar synced with the landing hero's editorial navbar:
+ * centered `'AZMI` wordmark flanked by symmetric rolling links and a matching
+ * red-disc Contact pill on the right. Appears smoothly after the dark curtain settles.
  */
-export function SectionNav({ items }: SectionNavProps) {
+export function SectionNav({ items, visible }: SectionNavProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const targets = items
@@ -82,64 +89,66 @@ export function SectionNav({ items }: SectionNavProps) {
 
   if (items.length === 0) return null;
 
+  // Exclude Contact from the center links since it sits in the right pill CTA like the landing hero.
+  const navCore = items.filter((item) => item.id !== 'contact');
+  const splitAt = Math.ceil(navCore.length / 2);
+  const leftLinks = navCore.slice(0, splitAt);
+  const rightLinks = navCore.slice(splitAt);
   const activeLabel = items.find((i) => i.id === activeId)?.label ?? 'Projects';
+  const showBar = reduceMotion ? true : visible;
+
+  const renderDesktopLink = (item: NavItem) => {
+    const current = item.id === activeId;
+    return (
+      <li key={item.id}>
+        <a
+          href={`#${item.id}`}
+          aria-current={current ? 'location' : undefined}
+          className={cn(
+            'nav-roll-link inline-flex min-h-[44px] items-center gap-1.5 text-[12.5px] font-medium tracking-[0.06em] uppercase transition-colors',
+            current ? 'text-accent' : 'text-ink-soft hover:text-ink',
+            FOCUS_RING
+          )}
+        >
+          {current && (
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full bg-accent-red"
+            />
+          )}
+          <span className="nav-roll">
+            <span>{item.label}</span>
+            <span aria-hidden="true">{item.label}</span>
+          </span>
+        </a>
+      </li>
+    );
+  };
 
   return (
-    <div className="sticky top-3 z-40 mb-6 sm:mb-8">
+    <motion.div
+      initial={false}
+      animate={
+        showBar
+          ? { opacity: 1, y: 0, pointerEvents: 'auto' as const }
+          : { opacity: 0, y: -14, pointerEvents: 'none' as const }
+      }
+      transition={reduceMotion ? { duration: 0 } : { duration: 0.55, ease: EASE }}
+      className="sticky top-0 z-40 mb-6 w-full border-b border-line bg-[#080a0f]/95 backdrop-blur-md sm:mb-8"
+    >
       <nav
         aria-label="Portfolio sections"
-        className="relative flex items-center gap-2 overflow-visible rounded-2xl border border-line-strong bg-[#0b0e15]/98 p-1.5 pl-3 shadow-[0_12px_32px_-18px_rgba(0,0,0,0.85)]"
+        className="relative mx-auto grid w-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3 sm:px-6 lg:h-[82px] lg:px-10 lg:py-0"
       >
         {/* Reading progress rule bridging Google Blue and Google Red */}
         <span
           aria-hidden="true"
-          className="scroll-progress pointer-events-none absolute inset-x-3 bottom-0 h-[2px] rounded-full"
+          className="scroll-progress pointer-events-none absolute inset-x-4 bottom-0 h-[2px] rounded-full sm:inset-x-6 lg:inset-x-10"
           style={{ background: 'linear-gradient(90deg, #4285f4 0%, #ea4335 100%)' }}
         />
 
-        <a
-          href="#top"
-          className={cn(
-            'mr-1 hidden min-h-[40px] shrink-0 items-center gap-1.5 font-mono text-xs font-semibold tracking-[0.14em] text-ink uppercase md:inline-flex',
-            FOCUS_RING
-          )}
-        >
-          <span className="text-accent">SATRIA</span>
-          <span className="text-accent-red">/</span>
-          <span>AZMI</span>
-        </a>
-
-        {/* lg and up: inline section index */}
-        <ul className="hidden flex-1 items-center justify-center gap-0.5 lg:flex">
-          {items.map((item) => {
-            const current = item.id === activeId;
-            return (
-              <li key={item.id}>
-                <a
-                  href={`#${item.id}`}
-                  aria-current={current ? 'location' : undefined}
-                  className={cn(
-                    'relative inline-flex min-h-[40px] items-center rounded-lg px-2.5 text-[13px] transition-colors',
-                    current ? 'font-semibold text-ink' : 'text-ink-soft hover:text-ink',
-                    FOCUS_RING
-                  )}
-                >
-                  {item.label}
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'absolute inset-x-2.5 bottom-1 h-[2px] rounded-full bg-accent transition-opacity',
-                      current ? 'opacity-100' : 'opacity-0'
-                    )}
-                  />
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-
-        {/* below lg: section dropdown */}
-        <div ref={menuRef} className="relative flex-1 lg:hidden">
+        {/* Mobile/Tablet: section selector on left */}
+        <div ref={menuRef} className="relative justify-self-start lg:hidden">
           <button
             ref={buttonRef}
             type="button"
@@ -147,16 +156,13 @@ export function SectionNav({ items }: SectionNavProps) {
             aria-controls="section-menu"
             onClick={() => setOpen((v) => !v)}
             className={cn(
-              'inline-flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl px-2 text-sm text-ink md:w-auto md:justify-start',
+              'inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line-strong bg-[#0b0e15] px-3.5 text-xs font-medium tracking-[0.06em] text-ink uppercase',
               FOCUS_RING
             )}
           >
-            <span>
-              <span className="font-mono text-xs text-ink-muted">Go to </span>
-              <span className="font-semibold">{activeLabel}</span>
-            </span>
+            <span>{activeLabel}</span>
             <ChevronDown
-              className={cn('h-4 w-4 transition-transform', open && 'rotate-180')}
+              className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')}
               aria-hidden="true"
             />
           </button>
@@ -164,7 +170,7 @@ export function SectionNav({ items }: SectionNavProps) {
           {open && (
             <ul
               id="section-menu"
-              className="menu-pop absolute left-0 right-0 top-[calc(100%+0.6rem)] z-50 rounded-2xl border border-line-strong bg-[#0b0e15] p-1.5 shadow-[0_20px_48px_-16px_rgba(0,0,0,0.95)] md:right-auto md:min-w-[15rem]"
+              className="menu-pop absolute left-0 top-[calc(100%+0.6rem)] z-50 min-w-[14rem] rounded-2xl border border-line-strong bg-[#0b0e15] p-1.5 shadow-[0_20px_48px_-16px_rgba(0,0,0,0.95)]"
             >
               {items.map((item) => {
                 const current = item.id === activeId;
@@ -194,18 +200,42 @@ export function SectionNav({ items }: SectionNavProps) {
           )}
         </div>
 
+        {/* Desktop: left link group mirroring the hero navbar */}
+        <ul className="hidden items-center justify-end gap-5 justify-self-end pr-6 lg:flex xl:gap-7 xl:pr-10">
+          {leftLinks.map(renderDesktopLink)}
+        </ul>
+
+        {/* Center wordmark identical to the landing hero */}
         <a
           href="#top"
-          aria-label="Back to landing hero"
+          aria-label="Back to top, 'Azmi"
           className={cn(
-            'inline-flex min-h-[40px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line px-3 text-xs font-medium text-ink transition-colors hover:border-accent hover:text-accent',
+            'justify-self-center font-display text-[24px] leading-none font-black tracking-[-0.045em] text-accent uppercase transition-opacity hover:opacity-85 sm:text-[28px]',
             FOCUS_RING
           )}
         >
-          <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden sm:inline">Top</span>
+          &apos;AZMI
         </a>
+
+        {/* Desktop: right link group + Contact CTA */}
+        <div className="flex items-center justify-end gap-4 justify-self-end lg:w-full lg:justify-between lg:pl-6 xl:pl-10">
+          <ul className="hidden items-center gap-5 lg:flex xl:gap-7">
+            {rightLinks.map(renderDesktopLink)}
+          </ul>
+
+          <a
+            href="#contact"
+            aria-label="Contact"
+            className="dark-cta shrink-0 max-sm:gap-0 max-sm:p-1"
+          >
+            <span className="max-sm:sr-only">Contact</span>
+            <span aria-hidden="true" className="dark-cta-mark">
+              <ArrowUpRight className="dark-cta-arrow dark-cta-arrow-out" strokeWidth={2} />
+              <ArrowUpRight className="dark-cta-arrow dark-cta-arrow-in" strokeWidth={2} />
+            </span>
+          </a>
+        </div>
       </nav>
-    </div>
+    </motion.div>
   );
 }

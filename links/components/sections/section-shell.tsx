@@ -23,7 +23,7 @@ export function SectionShell({ id, title, meta, className, children }: SectionSh
       <header className="relative mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 pb-3 sm:mb-8">
         <h2
           id={headingId}
-          className="font-display text-[1.75rem] font-medium leading-none tracking-tight text-ink sm:text-[2.125rem]"
+          className="font-display text-[1.75rem] font-bold leading-none tracking-[-0.03em] text-ink sm:text-[2.125rem]"
         >
           {title}
         </h2>

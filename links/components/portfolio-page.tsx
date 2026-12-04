@@ -1,15 +1,16 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   motion,
   useMotionTemplate,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useTransform,
 } from 'motion/react';
 import Elias, { type EliasBook } from '@/components/ui/elias-author-hero';
-import ConstellationGrid from '@/components/ui/constellation-grid';
+import { ParticleCanvas } from '@/components/ui/particle-canvas';
 import { ProjectCard } from '@/components/project-card';
 import { SectionNav, type NavItem } from '@/components/section-nav';
 import { SectionShell } from '@/components/sections/section-shell';
@@ -51,7 +52,6 @@ const NAV_ITEMS: NavItem[] = [
   .filter((item) => item.show)
   .map(({ id, label }) => ({ id, label }));
 
-// Project dossiers rendered in the hero's 3D hardcover carousel, built strictly from PROJECTS
 const HERO_DOSSIERS: EliasBook[] = [
   {
     label: 'Featured Project',
@@ -133,14 +133,38 @@ const HERO_NOTES = {
 
 export function PortfolioPage() {
   const darkSheetRef = useRef<HTMLDivElement | null>(null);
+  const navTimerRef = useRef<number | null>(null);
+  const [darkNavVisible, setDarkNavVisible] = useState(false);
   const reduceMotion = useReducedMotion();
 
-  // Scroll-linked curtain transition: while scrolling out of the white editorial hero,
-  // the dark portfolio sheet glides up with rounded corners and expands full-bleed.
   const { scrollYProgress } = useScroll({
     target: darkSheetRef,
     offset: ['start end', 'start start'],
   });
+
+  // Reveal the dark portfolio navbar smoothly ~280ms after the dark curtain settles into place
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    if (latest >= 0.86) {
+      if (navTimerRef.current === null && !darkNavVisible) {
+        navTimerRef.current = window.setTimeout(() => {
+          setDarkNavVisible(true);
+          navTimerRef.current = null;
+        }, 280);
+      }
+    } else if (latest < 0.72) {
+      if (navTimerRef.current !== null) {
+        window.clearTimeout(navTimerRef.current);
+        navTimerRef.current = null;
+      }
+      if (darkNavVisible) setDarkNavVisible(false);
+    }
+  });
+
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current !== null) window.clearTimeout(navTimerRef.current);
+    };
+  }, []);
 
   const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.965]);
   const heroOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.72]);
@@ -157,7 +181,7 @@ export function PortfolioPage() {
         Skip to portfolio content
       </a>
 
-      {/* Stage 1: White editorial landing hero (sticky on desktop so the dark sheet glides over it) */}
+      {/* Stage 1: White editorial landing hero */}
       <div className="relative z-10 bg-[#ffffff] lg:sticky lg:top-0">
         <motion.div
           style={
@@ -167,7 +191,7 @@ export function PortfolioPage() {
           }
         >
           <Elias
-            brand={{ name: 'Satria', href: '#top' }}
+            brand={{ name: "'AZMI", href: '#top' }}
             navLinks={{
               left: [
                 { label: 'Home', href: '#top', active: true },
@@ -179,8 +203,7 @@ export function PortfolioPage() {
               ],
             }}
             navCta={{ label: 'Contact', href: '#contact' }}
-            navStatus={{ label: 'Statistics · UNDIP', detail: OWNER_PROFILE.gpa }}
-            name={{ first: 'SATRIA', last: 'AZMI' }}
+            name={{ first: 'SATRIA', last: "'AZMI" }}
             intro={{
               roles: ['Statistics', 'Machine Learning', 'Dashboards'],
               headline: [
@@ -220,30 +243,26 @@ export function PortfolioPage() {
         style={reduceMotion ? undefined : { clipPath: sheetClipPath }}
         className="relative z-20 min-h-screen w-full bg-[#080a0f] text-ink shadow-[0_-24px_64px_-24px_rgba(8,10,15,0.55)]"
       >
-        {/* Blue-and-red Constellation mesh confined to the dark portfolio stage */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
           <div className="sticky top-0 h-screen w-full overflow-hidden">
-            <ConstellationGrid theme="dark" showOverlay={false} />
+            <ParticleCanvas
+              particles={240}
+              particleBaseLight={22}
+              particleAddedLight={46}
+              sourceBaseDist={160}
+              sourceVariedDist={75}
+              enableTrails={false}
+            />
           </div>
         </div>
 
-        {/* Transition cue at the leading edge of the dark sheet */}
-        <div
-          aria-hidden="true"
-          className="relative z-10 mx-auto flex max-w-5xl items-center justify-center pt-5 pb-1"
-        >
-          <span
-            className="h-1 w-14 rounded-full opacity-85"
-            style={{ background: 'linear-gradient(90deg, #4285f4 0%, #ea4335 100%)' }}
-          />
-        </div>
+        {/* Full-width synced navbar that glides in smoothly once the dark panel settles */}
+        <SectionNav items={NAV_ITEMS} visible={darkNavVisible} />
 
         <main
           id="portfolio-content"
-          className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-4 pb-14 sm:px-6 sm:pt-8 sm:pb-20"
+          className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-2 pb-14 sm:px-6 sm:pt-4 sm:pb-20"
         >
-          <SectionNav items={NAV_ITEMS} />
-
           <div className="relative">
             <div
               aria-hidden="true"

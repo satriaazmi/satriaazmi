@@ -289,6 +289,12 @@ export const VOLUNTEER: VolunteerEntry[] = [
 
 export const AWARDS: AwardEntry[] = [
   {
+    id: 'gelar-rasa-2026',
+    year: '2026',
+    title: '3rd Place, Dashboard Analysis (Roots to Clarity)',
+    issuer: 'Gelar Rasa 2026',
+  },
+  {
     id: 'satria-data-bdc',
     year: '2026',
     title: 'Ranked 30th nationwide, Big Data Challenge',

@@ -29,7 +29,7 @@ export function ContactFooter({
       <div className="relative flex flex-wrap items-baseline gap-x-3 gap-y-1 pb-3">
         <h2
           id="contact-heading"
-          className="font-display text-[1.75rem] font-medium leading-none tracking-tight text-ink sm:text-[2.125rem]"
+          className="font-display text-[1.75rem] font-bold leading-none tracking-[-0.03em] text-ink sm:text-[2.125rem]"
         >
           Contact
         </h2>
@@ -45,7 +45,7 @@ export function ContactFooter({
           <div className="mt-1 flex flex-wrap items-center gap-x-2">
             <a
               href={`mailto:${email}`}
-              className="break-all font-display text-2xl font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-[6px] hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:text-[2rem]"
+              className="break-all font-display text-2xl font-bold tracking-[-0.025em] text-ink underline decoration-line-strong decoration-1 underline-offset-[6px] hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:text-[1.95rem]"
             >
               {email}
             </a>

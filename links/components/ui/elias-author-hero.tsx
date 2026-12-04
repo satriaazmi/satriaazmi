@@ -251,24 +251,11 @@ const reveal = (reduceMotion: boolean | null, delay: number, duration = 1): Tran
 /* ----------------------- SVG Filters & Cover Art ----------------------- */
 
 /**
- * Duotone ink filter tuned to the Google Blue + Google Red palette:
- * deep shadows map to ink (#111318), midtones swing through Google Blue (#1a73e8)
- * and Google Red (#d93025) highlights into crisp white (#ffffff).
+ * Outline-only SVG filter for the giant display name inside the spotlight.
+ * The portrait spotlight itself uses a clean CSS monochrome grayscale filter.
  */
 const AuthorInkFilters = (props: SVGProps<SVGSVGElement>) => (
   <svg width="0" height="0" aria-hidden focusable="false" className="absolute" {...props}>
-    <filter id="ea-ink-duotone" colorInterpolationFilters="sRGB">
-      <feColorMatrix
-        type="matrix"
-        values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"
-      />
-      <feComponentTransfer>
-        <feFuncR type="table" tableValues="0.067 0.102 0.851 1" />
-        <feFuncG type="table" tableValues="0.075 0.451 0.188 1" />
-        <feFuncB type="table" tableValues="0.094 0.910 0.145 1" />
-      </feComponentTransfer>
-    </filter>
-
     <filter id="ea-ink-outline">
       <feMorphology in="SourceAlpha" operator="erode" radius="2" result="inside" />
       <feComposite in="SourceGraphic" in2="inside" operator="out" />
@@ -773,19 +760,25 @@ const HeroNavbar = () => {
           </m.span>
         </a>
 
-        <m.p
-          className="ea-nav-status"
-          initial={{ opacity: 0 }}
-          animate={started ? { opacity: 1 } : undefined}
-          transition={reveal(reduceMotion, MOTION.delays.nav + 0.45, 0.75)}
-        >
-          <span aria-hidden className="ea-nav-status-dot" />
-          {NAV_STATUS.label}
-          <span aria-hidden className="text-ea-red">
-            ·
-          </span>
-          <span className="text-ea-ink">{NAV_STATUS.detail}</span>
-        </m.p>
+        {(NAV_STATUS.label || NAV_STATUS.detail) && (
+          <m.p
+            className="ea-nav-status"
+            initial={{ opacity: 0 }}
+            animate={started ? { opacity: 1 } : undefined}
+            transition={reveal(reduceMotion, MOTION.delays.nav + 0.45, 0.75)}
+          >
+            <span aria-hidden className="ea-nav-status-dot" />
+            {NAV_STATUS.label}
+            {NAV_STATUS.detail && (
+              <>
+                <span aria-hidden className="text-ea-red">
+                  ·
+                </span>
+                <span className="text-ea-ink">{NAV_STATUS.detail}</span>
+              </>
+            )}
+          </m.p>
+        )}
 
         <ul className="ea-nav-left">
           {left.map((link, index) => (
@@ -1976,7 +1969,7 @@ const BLOCK_CSS = `
   filter: url(#ea-ink-outline);
 }
 
-.ea-ink-portrait { filter: url(#ea-ink-duotone); }
+.ea-ink-portrait { filter: grayscale(1) contrast(1.1) brightness(1.02); }
 
 .ea-name {
   position: relative;
@@ -2427,7 +2420,7 @@ const BLOCK_CSS = `
     top: calc(var(--ea-last-top) - 0.136em);
     right: -0.04em;
     margin: 0;
-    font-size: calc(242 * var(--ea-u));
+    font-size: calc(230 * var(--ea-u));
   }
 
   .ea-figure::after { display: none; }

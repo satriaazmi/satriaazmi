@@ -4,8 +4,8 @@
   Two fixed zones, no light/dark toggle:
   1. White editorial hero (#ffffff) with Google Blue (#1a73e8) and Google Red (#d93025).
   2. Dark portfolio stage (#080a0f) revealed via a rounded slide-up curtain on scroll,
-     pairing Google Dark Blue (#8ab4f8) as primary accent and Google Dark Red (#f28b82)
-     for active status markers and secondary emphasis.
+     sharing the exact same font family (Inter display + Figtree sans + IBM Plex Mono)
+     and pairing Google Dark Blue (#8ab4f8) with Google Dark Red (#f28b82).
 */
 :root {
   --background: #ffffff;
@@ -23,9 +23,9 @@
   --accent-red: #f28b82;
   --accent-blue-solid: #1a73e8;
   --accent-red-solid: #d93025;
-  --surface: rgba(8, 10, 15, 0.78);
-  --surface-raised: rgba(17, 21, 30, 0.86);
-  --surface-nav: rgba(11, 14, 21, 0.94);
+  --surface: rgba(8, 10, 15, 0.54);
+  --surface-raised: rgba(15, 19, 28, 0.88);
+  --surface-nav: rgba(11, 14, 21, 0.96);
 }
 
 @theme inline {
@@ -43,8 +43,8 @@
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-surface-nav: var(--surface-nav);
-  --font-sans: var(--font-plus-jakarta);
-  --font-display: var(--font-newsreader);
+  --font-sans: var(--font-figtree);
+  --font-display: var(--font-inter);
   --font-mono: var(--font-ibm-plex-mono);
 }
 
@@ -57,7 +57,7 @@
   body {
     background: #ffffff;
     color: #111318;
-    font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+    font-family: var(--font-figtree), system-ui, -apple-system, sans-serif;
   }
 
   a[href],
@@ -84,6 +84,137 @@
     var(--surface) 94%,
     transparent 100%
   );
+}
+
+/* Dark mirror of the hero's pill CTA button so both navbars share one design language */
+.dark-cta {
+  --dark-cta-mark: 32px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 42px;
+  padding-inline: 18px 5px;
+  overflow: hidden;
+  border: 1px solid rgba(248, 250, 252, 0.28);
+  border-radius: 999px;
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark-cta::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: calc(5px + var(--dark-cta-mark) / 2);
+  width: var(--dark-cta-mark);
+  height: var(--dark-cta-mark);
+  margin: calc(var(--dark-cta-mark) / -2) calc(var(--dark-cta-mark) / -2) 0 0;
+  border-radius: 50%;
+  background: #f8fafc;
+  transform: scale(0);
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 639px) {
+  .dark-cta {
+    gap: 0;
+    padding: 4px;
+    height: 42px;
+    width: 42px;
+    justify-content: center;
+  }
+}
+
+.dark-cta-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--dark-cta-mark);
+  height: var(--dark-cta-mark);
+  overflow: hidden;
+  border-radius: 50%;
+  background: #ea4335;
+  color: #ffffff;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark-cta-arrow {
+  position: absolute;
+  width: 44%;
+  height: 44%;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark-cta-arrow-in {
+  transform: translate(-160%, 160%);
+}
+
+@media (hover: hover) {
+  .dark-cta:hover {
+    border-color: #f8fafc;
+    color: #080a0f;
+  }
+  .dark-cta:hover::before {
+    transform: scale(14);
+  }
+  .dark-cta:hover .dark-cta-mark {
+    transform: scale(1.06);
+  }
+  .dark-cta:hover .dark-cta-arrow-out {
+    transform: translate(160%, -160%);
+  }
+  .dark-cta:hover .dark-cta-arrow-in {
+    transform: translate(0, 0);
+  }
+}
+
+.dark-cta:focus-visible {
+  border-color: #f8fafc;
+  color: #080a0f;
+  outline: 2px solid #8ab4f8;
+  outline-offset: 3px;
+}
+
+.dark-cta:focus-visible::before {
+  transform: scale(14);
+}
+
+/* Shared rolling link hover for the synced portfolio navbar */
+.nav-roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.nav-roll > span {
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-roll > span + span {
+  position: absolute;
+  inset: 0;
+  transform: translateY(100%);
+}
+
+@media (hover: hover) {
+  .nav-roll-link:hover .nav-roll > span:first-child {
+    transform: translateY(-100%);
+  }
+  .nav-roll-link:hover .nav-roll > span + span {
+    transform: translateY(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

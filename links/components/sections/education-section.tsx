@@ -16,14 +16,14 @@ export function EducationSection({ entries }: { entries: EducationEntry[] }) {
             </p>
             <h3
               id={`edu-${entry.id}`}
-              className="mt-1.5 font-display text-2xl font-medium leading-tight text-ink"
+              className="mt-1.5 font-display text-2xl font-bold leading-tight tracking-[-0.025em] text-ink"
             >
               {entry.school}
             </h3>
             <p className="mt-0.5 text-sm text-ink-soft">{entry.program}</p>
 
             <p className="mt-5 flex items-baseline gap-2 border-t border-line pt-4">
-              <span className="scroll-settle inline-block font-display text-5xl font-medium leading-none tracking-tight text-ink">
+              <span className="scroll-settle inline-block font-display text-5xl font-extrabold leading-none tracking-[-0.04em] text-ink">
                 {entry.score.value}
               </span>
               <span className="font-mono text-sm text-ink-muted">

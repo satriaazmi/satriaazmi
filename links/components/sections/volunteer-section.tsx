@@ -19,7 +19,7 @@ export function VolunteerSection({ entries }: { entries: VolunteerEntry[] }) {
               {lead.start} – {lead.end}
               {lead.cause && <> · {lead.cause}</>}
             </p>
-            <h3 className="mt-2 font-display text-2xl font-medium leading-tight text-ink sm:text-[1.75rem]">
+            <h3 className="mt-2 font-display text-2xl font-bold leading-tight tracking-[-0.025em] text-ink sm:text-[1.7rem]">
               {lead.event}
             </h3>
             <p className="mt-1 text-sm font-semibold text-ink-soft">
