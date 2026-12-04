@@ -246,11 +246,11 @@ export function PortfolioPage() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
           <div className="sticky top-0 h-screen w-full overflow-hidden">
             <ParticleCanvas
-              particles={380}
-              particleBaseLight={30}
-              particleAddedLight={42}
-              sourceBaseDist={260}
-              sourceVariedDist={90}
+              particles={520}
+              particleBaseLight={46}
+              particleAddedLight={36}
+              sourceBaseDist={280}
+              sourceVariedDist={110}
               enableTrails={false}
             />
           </div>

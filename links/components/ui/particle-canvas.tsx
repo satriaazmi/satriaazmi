@@ -17,13 +17,13 @@ export interface ParticleCanvasProps {
 const TAU = Math.PI * 2;
 
 export function ParticleCanvas({
-  pointerSize = 3,
+  pointerSize = 4,
   pointerColor = '#8ab4f8',
-  particles = 380,
-  particleBaseLight = 30,
-  particleAddedLight = 42,
-  sourceBaseDist = 260,
-  sourceVariedDist = 90,
+  particles = 520,
+  particleBaseLight = 46,
+  particleAddedLight = 36,
+  sourceBaseDist = 280,
+  sourceVariedDist = 110,
   enableTrails = false,
   className = 'w-full h-full block',
 }: ParticleCanvasProps) {
@@ -47,10 +47,10 @@ export function ParticleCanvas({
 
     const opts = {
       particles,
-      particleMinSize: 0.95,
-      particleBaseSize: 3.1,
-      particleAddedSize: 1.1,
-      particleMaxSize: 4.5,
+      particleMinSize: 1.35,
+      particleBaseSize: 3.8,
+      particleAddedSize: 1.4,
+      particleMaxSize: 5.6,
       particleBaseLight,
       particleAddedLight,
       particleBaseBaseAngSpeed: 0.0009,
@@ -101,18 +101,18 @@ export function ParticleCanvas({
         const dy = y - srcY;
         const squareDist = dx * dx + dy * dy;
         const sizeProp = Math.sqrt(scaleDim) / Math.sqrt(squareDist + 1);
-        const proximity = Math.min(1, sizeProp * 2.2);
+        const proximity = Math.min(1, sizeProp * 2.4);
         const light = Math.min(
-          74,
+          84,
           opts.particleBaseLight + proximity * opts.particleAddedLight
         );
-        const alpha = 0.42 + proximity * 0.46;
+        const alpha = 0.65 + proximity * 0.35;
         const radius = Math.max(
           opts.particleMinSize,
-          Math.min(this.size * sizeProp * 1.45, opts.particleMaxSize)
+          Math.min(this.size * sizeProp * 1.75, opts.particleMaxSize)
         );
 
-        ctx!.fillStyle = `hsla(${this.hue.toFixed(1)}, 82%, ${light.toFixed(1)}%, ${alpha.toFixed(2)})`;
+        ctx!.fillStyle = `hsla(${this.hue.toFixed(1)}, 90%, ${light.toFixed(1)}%, ${alpha.toFixed(2)})`;
         ctx!.beginPath();
         ctx!.arc(x, y, radius, 0, TAU);
         ctx!.fill();

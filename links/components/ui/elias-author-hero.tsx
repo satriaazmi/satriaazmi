@@ -573,7 +573,7 @@ const FLOOD = { fromRadius: 70, toRadius: 760 };
 type InkSplashProps = { onOpen: () => void };
 
 const InkSplash = ({ onOpen }: InkSplashProps) => {
-  const { INTRO, NAME, SPLASH } = useElias();
+  const { NAME, SPLASH } = useElias();
   const [tracing, setTracing] = useState(false);
   const [done, setDone] = useState(false);
   const openedRef = useRef(false);
@@ -635,22 +635,6 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
       style={{ maskImage, WebkitMaskImage: maskImage }}
       onPointerDown={open}
     >
-      <div className="ea-wrap flex h-19 shrink-0 items-center">
-        <m.p
-          className="text-ea-page/70 flex gap-[0.6em] text-[11px] font-medium tracking-[0.2em] uppercase"
-          initial={{ opacity: 0 }}
-          animate={tracing ? { opacity: 1 } : undefined}
-          transition={{ delay: 0.15, duration: 0.65 }}
-        >
-          {INTRO.roles.map((role, index) => (
-            <Fragment key={role}>
-              {index > 0 && <span className="text-ea-red">/</span>}
-              <span>{role}</span>
-            </Fragment>
-          ))}
-        </m.p>
-      </div>
-
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <svg viewBox="0 15 1000 430" className="ea-splash-name font-ea-display font-black">
           <defs>
