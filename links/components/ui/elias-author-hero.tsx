@@ -160,7 +160,7 @@ const DEFAULT_MOTION: EliasMotion = {
   bookOpen: 34,
   bookCycle: 4.5,
   spotlight: { radius: 145, readyAfter: 1.8 },
-  cursor: { dot: 10, ring: 44, disc: 72, readLabel: 'Open' },
+  cursor: { dot: 10, ring: 44, disc: 72, readLabel: 'Click' },
 };
 
 const DEFAULT_SPLASH: EliasSplash = {
@@ -2669,33 +2669,37 @@ const BLOCK_CSS = `
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2.5cqh;
-  padding: 0 10% 0 14%;
+  gap: 2cqh;
+  overflow: hidden;
+  padding: 8% 9% 14% 13%;
   background: linear-gradient(to right, rgb(17 19 24 / 0.1), transparent 14%), #ffffff;
   transform: translateZ(calc(var(--ea-book-depth) / 2 - 2px));
 }
 
 .ea-book-page-chapter {
   color: var(--color-ea-red);
-  font-size: 3cqh;
+  font-size: 2.5cqh;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  overflow-wrap: break-word;
 }
 
 .ea-book-page-text {
   color: #1f2937;
-  font-size: 3.5cqh;
-  line-height: 1.48;
+  font-size: 2.95cqh;
+  line-height: 1.42;
+  overflow-wrap: break-word;
 }
 
 .ea-book-folio {
   position: absolute;
-  bottom: 6%;
+  bottom: 4.5%;
   left: 0;
   right: 0;
   color: var(--color-ea-muted);
-  font-size: 3cqh;
+  font-size: 2.4cqh;
   text-align: center;
 }
 
@@ -2733,8 +2737,9 @@ const BLOCK_CSS = `
 
 .ea-book-cover-inside {
   justify-content: center;
-  gap: 2.5cqh;
-  padding: 0 12%;
+  gap: 2.4cqh;
+  overflow: hidden;
+  padding: 8% 10%;
   border-radius: 5px 2px 2px 5px;
   background: linear-gradient(to left, rgb(17 19 24 / 0.1), transparent 14%), #ffffff;
   transform: rotateY(180deg);
@@ -2742,17 +2747,19 @@ const BLOCK_CSS = `
 
 .ea-book-inside-title {
   color: var(--color-ea-ink);
-  font-size: 7.4cqh;
+  font-size: 4.8cqh;
   font-weight: 900;
-  line-height: 0.96;
+  line-height: 1.04;
   letter-spacing: -0.02em;
   text-transform: uppercase;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .ea-book-title {
-  font-size: 8.8cqh;
+  font-size: 7.6cqh;
   font-weight: 900;
-  line-height: 0.92;
+  line-height: 0.94;
   letter-spacing: -0.02em;
   text-transform: uppercase;
 }
