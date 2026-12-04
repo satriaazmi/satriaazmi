@@ -1,6 +1,24 @@
 import type { Metadata } from 'next';
-import { IBM_Plex_Mono, Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
+import {
+  Figtree,
+  IBM_Plex_Mono,
+  Inter,
+  Newsreader,
+  Plus_Jakarta_Sans,
+} from 'next/font/google';
 import './globals.css';
+
+const inter = Inter({
+  variable: '--font-inter',
+  subsets: ['latin'],
+  weight: ['700', '900'],
+});
+
+const figtree = Figtree({
+  variable: '--font-figtree',
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+});
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: '--font-plus-jakarta',
@@ -8,8 +26,6 @@ const plusJakarta = Plus_Jakarta_Sans({
   weight: ['400', '500', '600', '700'],
 });
 
-// Headings: an editorial serif with optical sizing, closer to a journal or
-// an observatory almanac than to a product landing page.
 const newsreader = Newsreader({
   variable: '--font-newsreader',
   subsets: ['latin'],
@@ -25,16 +41,18 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "Satria Musthofa 'Azmi - Statistics, ML & Dashboards",
   description:
-    "Satria Musthofa 'Azmi, Statistics undergraduate at Universitas Diponegoro: forecasting, simulation, and optimization projects, teaching, experience, and contact links.",
+    "Satria Musthofa 'Azmi, Statistics undergraduate at Universitas Diponegoro: forecasting, simulation, and optimization projects, teaching, experience, organizations, and contact links.",
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${newsreader.variable} ${ibmPlexMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${figtree.variable} ${plusJakarta.variable} ${newsreader.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col bg-[#ffffff] text-[#111318]">
+        {children}
+      </body>
     </html>
   );
 }

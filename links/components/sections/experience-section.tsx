@@ -35,14 +35,16 @@ export function ExperienceSection({ entries }: { entries: ExperienceEntry[] }) {
               <span
                 aria-hidden="true"
                 className={cn(
-                  'absolute -left-[6px] top-[7px] h-[11px] w-[11px] rounded-full border-2 border-accent',
-                  entry.current ? 'bg-accent' : 'bg-canvas'
+                  'absolute -left-[6px] top-[7px] h-[11px] w-[11px] rounded-full border-2',
+                  entry.current
+                    ? 'border-accent-red bg-accent-red'
+                    : 'border-accent bg-canvas'
                 )}
               />
               <h3 className="text-base font-semibold leading-snug text-ink sm:text-lg">
                 {entry.role}
                 {entry.current && (
-                  <span className="ml-2 align-middle font-mono text-[11px] font-normal text-accent">
+                  <span className="ml-2 align-middle font-mono text-[11px] font-normal text-accent-red">
                     current
                   </span>
                 )}

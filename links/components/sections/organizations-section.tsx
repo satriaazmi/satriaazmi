@@ -46,6 +46,11 @@ export function OrganizationsSection({ groups }: { groups: OrgGroup[] }) {
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
                     <h4 className="text-[15px] font-semibold leading-snug text-ink">
                       {role.title}
+                      {role.current && (
+                        <span className="ml-2 align-middle font-mono text-[11px] font-normal text-accent-red">
+                          current
+                        </span>
+                      )}
                     </h4>
                     <p className="font-mono text-xs text-ink-muted">
                       {role.start} – {role.end}

@@ -33,8 +33,8 @@ export const OWNER_PROFILE = {
   location: 'Demak, Central Java, Indonesia',
   locationShort: 'Demak, Central Java',
   email: 'azmipro93@gmail.com',
-  /** Transparent cutout, 274 x 377. */
-  photoSrc: '/profile.webp',
+  /** Transparent waist-up portrait cutout, 699 x 1280. */
+  photoSrc: '/profile-hero.webp',
 };
 
 export const PROFILE_LINKS: ProfileLink[] = [

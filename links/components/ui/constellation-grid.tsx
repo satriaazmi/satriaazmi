@@ -186,10 +186,10 @@ export default function ConstellationGrid({
 
       const speed = Math.sqrt(mouse.vx * mouse.vx + mouse.vy * mouse.vy);
 
-      // Color paletting for dark/light transitions
-      const bgColor = isDarkMode ? '#030407' : '#f8fafc';
-      const nodeColor = isDarkMode ? '255, 255, 255' : '15, 23, 42';
-      const accentColor = isDarkMode ? '56, 189, 248' : '2, 132, 199'; // Sky Cyan Accent
+      const bgColor = '#080a0f';
+      const nodeColor = '248, 250, 252';
+      const blueAccent = '138, 180, 248'; // Google Dark Blue (#8ab4f8)
+      const redAccent = '242, 139, 130'; // Google Dark Red (#f28b82)
 
       ctx.fillStyle = bgColor;
       ctx.fillRect(0, 0, width, height);
@@ -270,34 +270,34 @@ export default function ConstellationGrid({
         const dist = Math.sqrt(dx * dx + dy * dy);
         const isNear = dist < mouse.radius;
 
-        const baseAlpha = isNear ? 0.95 : 0.25 + Math.sin(n.pulse) * 0.1;
+        const isRedNode = (i % 5 === 0);
+        const activeAccent = isRedNode ? redAccent : blueAccent;
+        const baseAlpha = isNear ? 0.92 : 0.22 + Math.sin(n.pulse) * 0.08;
 
         ctx.fillStyle = isNear
-          ? `rgba(${accentColor}, ${baseAlpha})`
+          ? `rgba(${activeAccent}, ${baseAlpha})`
           : `rgba(${nodeColor}, ${baseAlpha})`;
 
         const currentRadius = isNear
-          ? n.radius * 2.2
-          : n.radius + Math.sin(n.pulse) * 0.3;
+          ? n.radius * 2.1
+          : n.radius + Math.sin(n.pulse) * 0.28;
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, Math.max(0.5, currentRadius), 0, Math.PI * 2);
         ctx.fill();
 
-        // Spatial Radar Rings on active proximity
         if (dist < 90) {
           const pulseRing = reduceMotion ? 14 : ((n.pulse * 20) % 30) + 4;
-          const ringAlpha = (1 - pulseRing / 34) * 0.4;
+          const ringAlpha = (1 - pulseRing / 34) * 0.38;
 
-          ctx.strokeStyle = `rgba(${accentColor}, ${ringAlpha})`;
+          ctx.strokeStyle = `rgba(${activeAccent}, ${ringAlpha})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.arc(n.x, n.y, pulseRing, 0, Math.PI * 2);
           ctx.stroke();
 
-          // Hex Coordinate Readout
           ctx.font = '8px ui-monospace, SFMono-Regular, Consolas, monospace';
-          ctx.fillStyle = `rgba(${accentColor}, 0.85)`;
+          ctx.fillStyle = `rgba(${activeAccent}, 0.82)`;
           ctx.fillText(n.label, n.x + 10, n.y - 10);
         }
       }

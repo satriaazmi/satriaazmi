@@ -1,42 +1,31 @@
 @import "tailwindcss";
 
-:root {
-  --background: #030407;
-  --foreground: #f1f5f9;
-}
-
 /*
-  Semantic tokens per theme. One accent (sky) matches the accent the
-  constellation canvas already paints near the cursor; amber stays reserved
-  for the Central Star portrait. Surfaces are translucent and never blurred
-  so the particle mesh stays visible behind every section.
+  Two fixed zones, no light/dark toggle:
+  1. White editorial hero (#ffffff) with Google Blue (#1a73e8) and Google Red (#d93025).
+  2. Dark portfolio stage (#080a0f) revealed via a rounded slide-up curtain on scroll,
+     pairing Google Dark Blue (#8ab4f8) as primary accent and Google Dark Red (#f28b82)
+     for active status markers and secondary emphasis.
 */
-[data-theme='dark'] {
-  --canvas: #030407;
-  --ink: #f1f5f9;
+:root {
+  --background: #ffffff;
+  --foreground: #111318;
+
+  /* Dark portfolio zone semantic tokens */
+  --canvas: #080a0f;
+  --ink: #f8fafc;
   --ink-soft: #cbd5e1;
   --ink-muted: #94a3b8;
-  --line: rgba(255, 255, 255, 0.12);
+  --line: rgba(255, 255, 255, 0.11);
   --line-strong: rgba(255, 255, 255, 0.22);
-  --accent: #38bdf8;
-  --accent-ink: #030407;
-  --surface: rgba(3, 4, 7, 0.72);
-  --surface-raised: rgba(9, 13, 22, 0.74);
-  --surface-nav: rgba(8, 11, 19, 0.92);
-}
-
-[data-theme='light'] {
-  --canvas: #f8fafc;
-  --ink: #0f172a;
-  --ink-soft: #334155;
-  --ink-muted: #475569;
-  --line: rgba(15, 23, 42, 0.12);
-  --line-strong: rgba(15, 23, 42, 0.24);
-  --accent: #075985;
-  --accent-ink: #ffffff;
-  --surface: rgba(248, 250, 252, 0.72);
-  --surface-raised: rgba(255, 255, 255, 0.76);
-  --surface-nav: rgba(255, 255, 255, 0.94);
+  --accent: #8ab4f8;
+  --accent-ink: #080a0f;
+  --accent-red: #f28b82;
+  --accent-blue-solid: #1a73e8;
+  --accent-red-solid: #d93025;
+  --surface: rgba(8, 10, 15, 0.78);
+  --surface-raised: rgba(17, 21, 30, 0.86);
+  --surface-nav: rgba(11, 14, 21, 0.94);
 }
 
 @theme inline {
@@ -50,6 +39,7 @@
   --color-line-strong: var(--line-strong);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-accent-red: var(--accent-red);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-surface-nav: var(--surface-nav);
@@ -58,17 +48,34 @@
   --font-mono: var(--font-ibm-plex-mono);
 }
 
-html {
-  scroll-behavior: smooth;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #080a0f;
+  }
+
+  body {
+    background: #ffffff;
+    color: #111318;
+    font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
 }
 
-body {
-  background: #030407;
-  color: var(--foreground);
-  font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
-}
-
-/* Reading column: a feathered translucent band behind the long-form sections. */
+/* Reading column: a feathered translucent band behind the dark long-form sections. */
 .reading-scrim {
   background: linear-gradient(
     to right,
@@ -91,16 +98,11 @@ body {
   }
 }
 
-/*
-  Scroll-linked motion, adapted from antigravity.google's ScrollTrigger scrubs:
-  elements settle into place as they cross the viewport instead of fading in
-  on a timer. Uses CSS scroll-driven animations (compositor thread, no JS).
-  Browsers without animation-timeline simply show the final state.
-*/
+/* Scroll-linked section choreography inside the dark portfolio sheet */
 @keyframes shot-settle {
   from {
-    transform: translateY(48px) scale(0.86);
-    opacity: 0.4;
+    transform: translateY(42px) scale(0.9);
+    opacity: 0.45;
   }
   to {
     transform: none;
@@ -128,54 +130,12 @@ body {
 
 @keyframes block-settle {
   from {
-    transform: scale(0.94);
-    opacity: 0.5;
+    transform: translateY(18px) scale(0.96);
+    opacity: 0.55;
   }
   to {
     transform: none;
     opacity: 1;
-  }
-}
-
-@keyframes caret-blink {
-  0%,
-  45% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes hero-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.typed-caret {
-  animation: caret-blink 1s steps(1) infinite;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero-in {
-    animation: hero-in 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .hero-in-late {
-    animation: hero-in 760ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
-  }
-
-  /* Dropdown open, same curve antigravity uses for its select menu */
-  .menu-pop {
-    transform-origin: top center;
-    animation: menu-pop 180ms ease both;
   }
 }
 
@@ -191,12 +151,17 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .menu-pop {
+    transform-origin: top center;
+    animation: menu-pop 180ms ease both;
+  }
+
   @supports (animation-timeline: view()) {
     .scroll-shot {
       transform-origin: 50% 100%;
       animation: shot-settle linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 42%;
+      animation-range: entry 0% cover 40%;
     }
 
     .scroll-rule {
@@ -220,7 +185,6 @@ body {
       animation-range: entry 0% cover 35%;
     }
 
-    /* Reading progress along the floating nav, tied to page scroll */
     nav > .scroll-progress {
       opacity: 1;
       transform-origin: left center;
@@ -230,14 +194,6 @@ body {
   }
 }
 
-/* Hidden unless the browser can drive it from scroll (and motion is allowed). */
 .scroll-progress {
   opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .typed-caret {
-    animation: none;
-    display: none;
-  }
 }

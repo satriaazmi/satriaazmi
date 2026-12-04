@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Moon, Sun } from 'lucide-react';
+import { ArrowUp, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export interface NavItem {
@@ -11,26 +11,21 @@ export interface NavItem {
 
 interface SectionNavProps {
   items: NavItem[];
-  theme: 'dark' | 'light';
-  onToggleTheme: () => void;
 }
 
 const FOCUS_RING =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
 /**
- * Floating section index. Sticks to the top of the viewport, marks the
- * section currently under the reading line, and collapses into a menu
- * below the lg breakpoint. Also hosts the light/dark toggle.
+ * Sticky section index inside the dark portfolio panel.
+ * No theme toggle: the landing hero is fixed white and the scrolled body is fixed dark.
  */
-export function SectionNav({ items, theme, onToggleTheme }: SectionNavProps) {
+export function SectionNav({ items }: SectionNavProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const isDark = theme === 'dark';
 
-  // Scroll-spy: the section crossing the band around 40% of the viewport is current.
   useEffect(() => {
     const targets = items
       .map((item) => document.getElementById(item.id))
@@ -43,16 +38,15 @@ export function SectionNav({ items, theme, onToggleTheme }: SectionNavProps) {
           if (entry.isIntersecting) setActiveId(entry.target.id);
         }
       },
-      { rootMargin: '-40% 0px -55% 0px' }
+      { rootMargin: '-38% 0px -56% 0px' }
     );
     targets.forEach((el) => observer.observe(el));
 
     const syncEdges = () => {
-      if (window.scrollY < targets[0].offsetTop - window.innerHeight * 0.5) {
+      if (window.scrollY < targets[0].offsetTop - window.innerHeight * 0.45) {
         setActiveId(null);
         return;
       }
-      // The last section can be too short to reach the reading band.
       const atBottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
       if (atBottom) setActiveId(targets[targets.length - 1].id);
@@ -65,7 +59,6 @@ export function SectionNav({ items, theme, onToggleTheme }: SectionNavProps) {
     };
   }, [items]);
 
-  // Close the mobile menu on Escape or a click outside it.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -89,53 +82,34 @@ export function SectionNav({ items, theme, onToggleTheme }: SectionNavProps) {
 
   if (items.length === 0) return null;
 
-  const activeLabel = items.find((i) => i.id === activeId)?.label ?? 'Sections';
-
-  const themeButton = (
-    <button
-      type="button"
-      onClick={onToggleTheme}
-      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      className={cn(
-        'inline-flex min-h-[40px] min-w-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-line px-3 text-xs font-medium text-ink transition-colors hover:border-accent',
-        FOCUS_RING
-      )}
-    >
-      {isDark ? (
-        <>
-          <Sun className="h-4 w-4 text-ink-soft" aria-hidden="true" />
-          <span className="hidden sm:inline">Light mode</span>
-        </>
-      ) : (
-        <>
-          <Moon className="h-4 w-4 text-ink-soft" aria-hidden="true" />
-          <span className="hidden sm:inline">Dark mode</span>
-        </>
-      )}
-    </button>
-  );
+  const activeLabel = items.find((i) => i.id === activeId)?.label ?? 'Projects';
 
   return (
-    <div className="sticky top-3 z-40 mb-4 sm:mb-6">
+    <div className="sticky top-3 z-40 mb-6 sm:mb-8">
       <nav
-        aria-label="Sections"
-        className="relative flex items-center gap-2 overflow-visible rounded-2xl border border-line-strong bg-surface-nav p-1.5 pl-3 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.6)]"
+        aria-label="Portfolio sections"
+        className="relative flex items-center gap-2 overflow-visible rounded-2xl border border-line-strong bg-[#0b0e15]/98 p-1.5 pl-3 shadow-[0_12px_32px_-18px_rgba(0,0,0,0.85)]"
       >
+        {/* Reading progress rule bridging Google Blue and Google Red */}
         <span
           aria-hidden="true"
-          className="scroll-progress pointer-events-none absolute inset-x-3 bottom-0 h-px bg-accent"
+          className="scroll-progress pointer-events-none absolute inset-x-3 bottom-0 h-[2px] rounded-full"
+          style={{ background: 'linear-gradient(90deg, #4285f4 0%, #ea4335 100%)' }}
         />
+
         <a
           href="#top"
           className={cn(
-            'mr-1 hidden min-h-[40px] shrink-0 items-center font-display text-lg font-medium text-ink md:inline-flex',
+            'mr-1 hidden min-h-[40px] shrink-0 items-center gap-1.5 font-mono text-xs font-semibold tracking-[0.14em] text-ink uppercase md:inline-flex',
             FOCUS_RING
           )}
         >
-          Satria &apos;Azmi
+          <span className="text-accent">SATRIA</span>
+          <span className="text-accent-red">/</span>
+          <span>AZMI</span>
         </a>
 
-        {/* lg and up: inline index */}
+        {/* lg and up: inline section index */}
         <ul className="hidden flex-1 items-center justify-center gap-0.5 lg:flex">
           {items.map((item) => {
             const current = item.id === activeId;
@@ -164,7 +138,7 @@ export function SectionNav({ items, theme, onToggleTheme }: SectionNavProps) {
           })}
         </ul>
 
-        {/* below lg: menu button */}
+        {/* below lg: section dropdown */}
         <div ref={menuRef} className="relative flex-1 lg:hidden">
           <button
             ref={buttonRef}
@@ -173,7 +147,7 @@ export function SectionNav({ items, theme, onToggleTheme }: SectionNavProps) {
             aria-controls="section-menu"
             onClick={() => setOpen((v) => !v)}
             className={cn(
-              'inline-flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl px-2 text-sm text-ink md:w-auto md:justify-start',
+              'inline-flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl px-2 text-sm text-ink md:w-auto md:justify-start',
               FOCUS_RING
             )}
           >
@@ -190,7 +164,7 @@ export function SectionNav({ items, theme, onToggleTheme }: SectionNavProps) {
           {open && (
             <ul
               id="section-menu"
-              className="menu-pop absolute left-0 right-0 top-[calc(100%+0.6rem)] rounded-2xl border border-line-strong bg-surface-nav p-1.5 shadow-[0_16px_40px_-20px_rgba(0,0,0,0.7)] md:right-auto md:min-w-[15rem]"
+              className="menu-pop absolute left-0 right-0 top-[calc(100%+0.6rem)] z-50 rounded-2xl border border-line-strong bg-[#0b0e15] p-1.5 shadow-[0_20px_48px_-16px_rgba(0,0,0,0.95)] md:right-auto md:min-w-[15rem]"
             >
               {items.map((item) => {
                 const current = item.id === activeId;
@@ -202,13 +176,15 @@ export function SectionNav({ items, theme, onToggleTheme }: SectionNavProps) {
                       onClick={() => setOpen(false)}
                       className={cn(
                         'flex min-h-[44px] items-center justify-between rounded-lg px-3 text-sm',
-                        current ? 'font-semibold text-ink' : 'text-ink-soft hover:bg-line hover:text-ink',
+                        current
+                          ? 'font-semibold text-ink'
+                          : 'text-ink-soft hover:bg-line hover:text-ink',
                         FOCUS_RING
                       )}
                     >
                       {item.label}
                       {current && (
-                        <span className="font-mono text-[11px] text-accent">here</span>
+                        <span className="font-mono text-[11px] text-accent-red">here</span>
                       )}
                     </a>
                   </li>
@@ -218,7 +194,17 @@ export function SectionNav({ items, theme, onToggleTheme }: SectionNavProps) {
           )}
         </div>
 
-        {themeButton}
+        <a
+          href="#top"
+          aria-label="Back to landing hero"
+          className={cn(
+            'inline-flex min-h-[40px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line px-3 text-xs font-medium text-ink transition-colors hover:border-accent hover:text-accent',
+            FOCUS_RING
+          )}
+        >
+          <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="hidden sm:inline">Top</span>
+        </a>
       </nav>
     </div>
   );

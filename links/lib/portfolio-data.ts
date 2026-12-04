@@ -77,18 +77,6 @@ export interface SkillGroup {
 
 export const EXPERIENCE: ExperienceEntry[] = [
   {
-    id: 'sc-scsi',
-    role: 'Staff of Data Analysis',
-    org: 'Statistics Center UNDIP (SC-SCSI)',
-    start: 'Mar 2026',
-    end: 'Present',
-    current: true,
-    summary: [
-      'Provides statistical consulting and data processing for internal and external clients.',
-      'Analyzes client datasets in R, Python, and SPSS and runs data quality checks on deliverables.',
-    ],
-  },
-  {
     id: 'kemahasiswaan-intern',
     role: 'Intern',
     org: 'Directorate of Student and Alumni Affairs, Universitas Diponegoro',
@@ -161,6 +149,22 @@ export const ORGANIZATIONS: OrgGroup[] = [
         end: 'Dec 2024',
         summary:
           'Built the project management planner for the Sobat Laut social initiative and was named Best Intern of the Secretariat Bureau.',
+      },
+    ],
+  },
+  {
+    id: 'sc-scsi',
+    name: 'Statistics Center UNDIP (SC-SCSI)',
+    place: 'Semarang',
+    span: 'Mar 2026 – Present',
+    roles: [
+      {
+        title: 'Staff of Data Analysis',
+        start: 'Mar 2026',
+        end: 'Present',
+        current: true,
+        summary:
+          'Provides statistical consulting and data processing for internal and external clients. Analyzes client datasets in R, Python, and SPSS and runs data quality checks on deliverables.',
       },
     ],
   },

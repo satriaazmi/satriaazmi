@@ -1,12 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
-import Image from 'next/image';
+import React, { useRef } from 'react';
+import {
+  motion,
+  useMotionTemplate,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'motion/react';
+import Elias, { type EliasBook } from '@/components/ui/elias-author-hero';
 import ConstellationGrid from '@/components/ui/constellation-grid';
-import { CopyEmailButton } from '@/components/copy-email-button';
-import { ProfileIcon } from '@/components/profile-icon';
 import { ProjectCard } from '@/components/project-card';
-import { TypedText } from '@/components/typed-text';
 import { SectionNav, type NavItem } from '@/components/section-nav';
 import { SectionShell } from '@/components/sections/section-shell';
 import { ExperienceSection } from '@/components/sections/experience-section';
@@ -25,172 +29,256 @@ import {
   SKILL_GROUPS,
   VOLUNTEER,
 } from '@/lib/portfolio-data';
-import { cn } from '@/lib/utils';
 
-const FOCUS_RING =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
-
-// Only sections that actually render get an entry in the floating index.
 const NAV_ITEMS: NavItem[] = [
   { id: 'projects', label: 'Projects', show: PROJECTS.length > 0 },
   { id: 'experience', label: 'Experience', show: EXPERIENCE.length > 0 },
-  { id: 'organizations', label: 'Organizations', show: ORGANIZATIONS.some((g) => g.roles.length > 0) },
+  {
+    id: 'organizations',
+    label: 'Organizations',
+    show: ORGANIZATIONS.some((g) => g.roles.length > 0),
+  },
   { id: 'volunteer', label: 'Volunteer', show: VOLUNTEER.length > 0 },
   { id: 'awards', label: 'Awards', show: AWARDS.length > 0 },
   { id: 'education', label: 'Education', show: EDUCATION.length > 0 },
-  { id: 'skills', label: 'Skills', show: SKILL_GROUPS.some((g) => g.items.length > 0) },
+  {
+    id: 'skills',
+    label: 'Skills',
+    show: SKILL_GROUPS.some((g) => g.items.length > 0),
+  },
   { id: 'contact', label: 'Contact', show: true },
 ]
   .filter((item) => item.show)
   .map(({ id, label }) => ({ id, label }));
 
+// Project dossiers rendered in the hero's 3D hardcover carousel, built strictly from PROJECTS
+const HERO_DOSSIERS: EliasBook[] = [
+  {
+    label: 'Featured Project',
+    title: 'PANENVISION',
+    coverLines: ['PANEN', 'VISION', 'JATENG'],
+    topics: ['Forecasting', 'MILP'],
+    art: 'grid',
+    colors: { cover: '#e8f0fe', type: '#111318', spine: '#1a73e8' },
+    chapter: 'Satria Data SEC · 2026',
+    chapterTitle: 'Food Security Command Center',
+    text: PROJECTS[0].description,
+    href: `#mission-${PROJECTS[0].id}`,
+  },
+  {
+    label: 'Featured Project',
+    title: 'Roots to Clarity',
+    coverLines: ['ROOTS', 'TO', 'CLARITY'],
+    topics: ['Spatial', 'Health'],
+    art: 'radar',
+    colors: { cover: '#fce8e6', type: '#111318', spine: '#d93025' },
+    chapter: 'Gelar Rasa 2026',
+    chapterTitle: 'Air Quality & Health Intelligence',
+    text: PROJECTS[1].description,
+    href: `#mission-${PROJECTS[1].id}`,
+  },
+  {
+    label: 'Featured Project',
+    title: 'UCL Simulation',
+    coverLines: ['UCL', 'MONTE', 'CARLO'],
+    topics: ['Poisson GLM', '50k Runs'],
+    art: 'orbit',
+    colors: { cover: '#e8edf5', type: '#111318', spine: '#1a73e8' },
+    chapter: 'Tournament Model · 2026',
+    chapterTitle: 'Monte Carlo & Poisson GLM',
+    text: PROJECTS[2].description,
+    href: `#mission-${PROJECTS[2].id}`,
+  },
+  {
+    label: 'Featured Project',
+    title: 'RICEFLOW',
+    coverLines: ['RICE', 'FLOW', 'DEA'],
+    topics: ['Network DEA', 'SHAP'],
+    art: 'bars',
+    colors: { cover: '#eef3fb', type: '#111318', spine: '#1967d2' },
+    chapter: 'FIT Competition 2026',
+    chapterTitle: 'Rice Supply Chain Support',
+    text: PROJECTS[3].description,
+    href: `#mission-${PROJECTS[3].id}`,
+  },
+  {
+    label: 'Featured Project',
+    title: 'KOMPAS TERDIDIK',
+    coverLines: ['KOMPAS', 'TERDIDIK', 'JATENG'],
+    topics: ['Power BI', 'Panel REM'],
+    art: 'map',
+    colors: { cover: '#f8eded', type: '#111318', spine: '#d93025' },
+    chapter: 'DAC Data Slayer 4.0 · 2026',
+    chapterTitle: 'Educated Unemployment Panel',
+    text: PROJECTS[4].description,
+    href: `#mission-${PROJECTS[4].id}`,
+  },
+];
+
+const HERO_NOTES = {
+  eyebrow: 'Field notes',
+  greeting: 'Working notes,',
+  stamp: 'Logged',
+  postmark: 'UNDIP',
+  seal: 'SA',
+  sealing: 'Archived note',
+  messages: [
+    OWNER_PROFILE.position,
+    'PANENVISION pairs a forecasting ensemble (MASE 0.312) with MILP optimization for Central Java food security.',
+    'UCL 2026/27 runs 50,000 Monte Carlo replications from a Poisson GLM on 2,867 UEFA matches.',
+    'KOMPAS TERDIDIK combines K-Medoids clustering and Random Effects panel regression across 35 Central Java regencies.',
+  ],
+  counter: 'Note',
+};
+
 export function PortfolioPage() {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
-  const isDark = theme === 'dark';
+  const darkSheetRef = useRef<HTMLDivElement | null>(null);
+  const reduceMotion = useReducedMotion();
+
+  // Scroll-linked curtain transition: while scrolling out of the white editorial hero,
+  // the dark portfolio sheet glides up with rounded corners and expands full-bleed.
+  const { scrollYProgress } = useScroll({
+    target: darkSheetRef,
+    offset: ['start end', 'start start'],
+  });
+
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.965]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.72]);
+  const sheetInset = useTransform(scrollYProgress, [0, 0.85], [3.2, 0]);
+  const sheetRadius = useTransform(scrollYProgress, [0, 0.85], [38, 0]);
+  const sheetClipPath = useMotionTemplate`inset(0% ${sheetInset}% 0% ${sheetInset}% round ${sheetRadius}px ${sheetRadius}px 0px 0px)`;
 
   return (
-    <div
-      id="top"
-      data-theme={theme}
-      className="relative min-h-screen w-full overflow-x-clip text-ink transition-colors duration-300"
-    >
-      {/* Interactive constellation mesh, fixed behind every section */}
-      <div className="fixed inset-0 z-0">
-        <ConstellationGrid theme={theme} showOverlay={false} />
+    <div className="relative min-h-screen w-full overflow-x-clip bg-[#ffffff]">
+      <a
+        href="#projects"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-[#1a73e8] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:outline-2 focus:outline-offset-2 focus:outline-[#d93025]"
+      >
+        Skip to portfolio content
+      </a>
+
+      {/* Stage 1: White editorial landing hero (sticky on desktop so the dark sheet glides over it) */}
+      <div className="relative z-10 bg-[#ffffff] lg:sticky lg:top-0">
+        <motion.div
+          style={
+            reduceMotion
+              ? undefined
+              : { scale: heroScale, opacity: heroOpacity, transformOrigin: 'center bottom' }
+          }
+        >
+          <Elias
+            brand={{ name: 'Satria', href: '#top' }}
+            navLinks={{
+              left: [
+                { label: 'Home', href: '#top', active: true },
+                { label: 'Projects', href: '#projects' },
+              ],
+              right: [
+                { label: 'Experience', href: '#experience' },
+                { label: 'Organizations', href: '#organizations' },
+              ],
+            }}
+            navCta={{ label: 'Contact', href: '#contact' }}
+            navStatus={{ label: 'Statistics · UNDIP', detail: OWNER_PROFILE.gpa }}
+            name={{ first: 'SATRIA', last: 'AZMI' }}
+            intro={{
+              roles: ['Statistics', 'Machine Learning', 'Dashboards'],
+              headline: [
+                'Forecasting, simulation,',
+                'and optimization models',
+                'as live dashboards.',
+              ],
+              description: `${OWNER_PROFILE.role} (${OWNER_PROFILE.gpa}), based in ${OWNER_PROFILE.locationShort}.`,
+            }}
+            portrait={{
+              src: OWNER_PROFILE.photoSrc,
+              width: 699,
+              height: 1280,
+              alt: "Satria Musthofa 'Azmi in a dark navy jacket",
+            }}
+            books={HERO_DOSSIERS}
+            bookCard={{
+              href: '#projects',
+              open: 'Open',
+              close: 'Close and show next project',
+              folio: '1',
+            }}
+            letter={HERO_NOTES}
+            socialLinks={PROFILE_LINKS.map((p) => ({
+              label: p.title,
+              href: p.url,
+              external: p.external,
+            }))}
+            scrollHint={{ label: 'Scroll to work', href: '#projects' }}
+          />
+        </motion.div>
       </div>
 
-      <main className="relative z-10 mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10 lg:py-12">
-        <SectionNav
-          items={NAV_ITEMS}
-          theme={theme}
-          onToggleTheme={() => setTheme(isDark ? 'light' : 'dark')}
-        />
-
-        {/* Hero: identity on the left, portrait on the right */}
-        <section aria-labelledby="profile-heading">
-          <div className="hero-in grid grid-cols-1 overflow-hidden rounded-2xl border border-line bg-surface-raised md:grid-cols-[1fr_auto]">
-            <div className="min-w-0 self-center p-6 sm:p-8 md:py-12 md:pl-10 md:pr-4 lg:pl-12">
-              <h1
-                id="profile-heading"
-                className="font-display text-[2.25rem] font-medium leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-[3.4rem]"
-              >
-                {OWNER_PROFILE.name}
-              </h1>
-
-              <p className="mt-4 max-w-[52ch] text-base leading-relaxed text-ink-soft sm:text-lg">
-                <TypedText text={OWNER_PROFILE.position} />
-              </p>
-              <p className="mt-2 font-mono text-xs leading-relaxed text-ink-muted">
-                {OWNER_PROFILE.focus}
-              </p>
-
-              <div className="mt-6 flex flex-wrap gap-3">
-                <a
-                  href="#projects"
-                  className={cn(
-                    'inline-flex min-h-[44px] items-center rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90',
-                    FOCUS_RING
-                  )}
-                >
-                  View projects
-                </a>
-                <a
-                  href="#contact"
-                  className={cn(
-                    'inline-flex min-h-[44px] items-center rounded-xl border border-line-strong px-5 text-sm font-semibold text-ink transition-colors hover:border-accent',
-                    FOCUS_RING
-                  )}
-                >
-                  Contact
-                </a>
-              </div>
-
-              <p className="mt-6 text-sm leading-relaxed text-ink-soft">
-                {OWNER_PROFILE.role} ({OWNER_PROFILE.gpa}) · {OWNER_PROFILE.locationShort}
-              </p>
-            </div>
-
-            {/* Portrait: background-free cutout standing on the panel's bottom edge, nearly full height */}
-            <div className="relative order-first h-72 border-b border-line sm:h-80 md:order-last md:h-auto md:w-[17rem] md:self-stretch md:border-b-0 lg:w-[19rem]">
-              <Image
-                src={OWNER_PROFILE.photoSrc}
-                alt={OWNER_PROFILE.name}
-                width={274}
-                height={377}
-                priority
-                className="absolute bottom-0 left-1/2 h-[calc(100%-1rem)] w-auto max-w-none -translate-x-1/2 md:h-[calc(100%-1.25rem)]"
-              />
-            </div>
+      {/* Stage 2: Dark slide-over portfolio sheet revealed on scroll */}
+      <motion.div
+        ref={darkSheetRef}
+        style={reduceMotion ? undefined : { clipPath: sheetClipPath }}
+        className="relative z-20 min-h-screen w-full bg-[#080a0f] text-ink shadow-[0_-24px_64px_-24px_rgba(8,10,15,0.55)]"
+      >
+        {/* Blue-and-red Constellation mesh confined to the dark portfolio stage */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+          <div className="sticky top-0 h-screen w-full overflow-hidden">
+            <ConstellationGrid theme="dark" showOverlay={false} />
           </div>
-        </section>
+        </div>
 
-        {/* Profiles: one row of icon + text links */}
-        <section id="profiles" aria-labelledby="profiles-heading" className="mt-5">
-          <h2 id="profiles-heading" className="mb-2 px-1 font-mono text-xs text-ink-muted">
-            Profiles
-          </h2>
-          <ul className="flex flex-col rounded-2xl border border-line bg-surface-raised px-4 py-1.5 sm:px-5 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-6">
-            {PROFILE_LINKS.map((profile) => (
-              <li key={profile.id} className="flex items-center">
-                <a
-                  href={profile.url}
-                  target={profile.external ? '_blank' : undefined}
-                  rel={profile.external ? 'noopener noreferrer' : undefined}
-                  title={profile.subtitle}
-                  className={cn(
-                    'group inline-flex min-h-[44px] items-center gap-2.5 rounded-lg pr-1 text-sm',
-                    FOCUS_RING
-                  )}
-                >
-                  <ProfileIcon
-                    id={profile.id}
-                    className="text-ink-muted transition-colors group-hover:text-accent"
-                  />
-                  <span className="font-semibold text-ink">{profile.title}</span>
-                  <span className="truncate font-mono text-xs text-ink-soft">
-                    {profile.handle}
-                  </span>
-                </a>
-                {profile.id === 'email' && (
-                  <CopyEmailButton email={OWNER_PROFILE.email} className="ml-1" />
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <div className="relative">
-          {/* Translucent reading band: keeps text legible, lets the mesh show through */}
-          <div
-            aria-hidden="true"
-            className="reading-scrim pointer-events-none absolute inset-y-0 -inset-x-4 -z-10 sm:-inset-x-10"
-          />
-
-          {/* Projects: large cards with a capture of each live dashboard */}
-          <SectionShell id="projects" title="Projects" meta="Live dashboards">
-            <div className="space-y-5">
-              {PROJECTS.map((project, index) => (
-                <ProjectCard key={project.id} project={project} mirrored={index % 2 === 1} />
-              ))}
-            </div>
-          </SectionShell>
-
-          <ExperienceSection entries={EXPERIENCE} />
-          <OrganizationsSection groups={ORGANIZATIONS} />
-          <VolunteerSection entries={VOLUNTEER} />
-          <AwardsSection awards={AWARDS} />
-          <EducationSection entries={EDUCATION} />
-          <SkillsSection groups={SKILL_GROUPS} />
-
-          <ContactFooter
-            name={OWNER_PROFILE.name}
-            affiliation="Universitas Diponegoro"
-            location={OWNER_PROFILE.location}
-            email={OWNER_PROFILE.email}
-            profiles={PROFILE_LINKS}
+        {/* Transition cue at the leading edge of the dark sheet */}
+        <div
+          aria-hidden="true"
+          className="relative z-10 mx-auto flex max-w-5xl items-center justify-center pt-5 pb-1"
+        >
+          <span
+            className="h-1 w-14 rounded-full opacity-85"
+            style={{ background: 'linear-gradient(90deg, #4285f4 0%, #ea4335 100%)' }}
           />
         </div>
-      </main>
+
+        <main
+          id="portfolio-content"
+          className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-4 pb-14 sm:px-6 sm:pt-8 sm:pb-20"
+        >
+          <SectionNav items={NAV_ITEMS} />
+
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="reading-scrim pointer-events-none absolute inset-y-0 -inset-x-4 -z-10 sm:-inset-x-10"
+            />
+
+            <SectionShell id="projects" title="Projects" meta="Live dashboards">
+              <div className="space-y-5">
+                {PROJECTS.map((project, index) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    mirrored={index % 2 === 1}
+                  />
+                ))}
+              </div>
+            </SectionShell>
+
+            <ExperienceSection entries={EXPERIENCE} />
+            <OrganizationsSection groups={ORGANIZATIONS} />
+            <VolunteerSection entries={VOLUNTEER} />
+            <AwardsSection awards={AWARDS} />
+            <EducationSection entries={EDUCATION} />
+            <SkillsSection groups={SKILL_GROUPS} />
+
+            <ContactFooter
+              name={OWNER_PROFILE.name}
+              affiliation={OWNER_PROFILE.role}
+              location={OWNER_PROFILE.location}
+              email={OWNER_PROFILE.email}
+              profiles={PROFILE_LINKS}
+            />
+          </div>
+        </main>
+      </motion.div>
     </div>
   );
 }
