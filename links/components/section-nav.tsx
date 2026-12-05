@@ -133,14 +133,6 @@ export function SectionNav({ items, visible }: SectionNavProps) {
               <span aria-hidden="true">{item.label}</span>
             </span>
           </span>
-          {current && (
-            <motion.span
-              layoutId="portfolio-nav-underline"
-              aria-hidden="true"
-              transition={indicatorTransition}
-              className="pointer-events-none absolute inset-x-3 bottom-1.5 h-[1.5px] rounded-full bg-ink xl:inset-x-3.5"
-            />
-          )}
         </a>
       </li>
     );
