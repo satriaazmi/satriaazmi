@@ -108,19 +108,11 @@ export function SectionNav({ items, visible }: SectionNavProps) {
           aria-current={current ? 'location' : undefined}
           onClick={() => setActiveId(item.id)}
           className={cn(
-            'nav-roll-link relative inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[12px] font-medium tracking-[0.06em] uppercase transition-colors duration-300 xl:px-3.5 xl:text-[12.5px]',
-            current ? 'text-accent' : 'text-ink-soft hover:text-ink',
+            'nav-roll-link relative inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[12px] tracking-[0.06em] uppercase transition-colors duration-300 xl:px-3.5 xl:text-[12.5px]',
+            current ? 'font-bold text-ink' : 'font-medium text-ink-muted hover:text-ink',
             FOCUS_RING
           )}
         >
-          {current && (
-            <motion.span
-              layoutId="portfolio-nav-pill"
-              aria-hidden="true"
-              transition={indicatorTransition}
-              className="pointer-events-none absolute inset-0 -z-10 rounded-full border border-[#8ab4f8]/30 bg-[#1a73e8]/18"
-            />
-          )}
           {current && (
             <motion.span
               layoutId="portfolio-nav-dot"
@@ -129,10 +121,26 @@ export function SectionNav({ items, visible }: SectionNavProps) {
               className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-red"
             />
           )}
-          <span className="nav-roll">
-            <span>{item.label}</span>
-            <span aria-hidden="true">{item.label}</span>
+          <span className="inline-grid">
+            <span
+              aria-hidden="true"
+              className="invisible col-start-1 row-start-1 font-bold select-none"
+            >
+              {item.label}
+            </span>
+            <span className="nav-roll col-start-1 row-start-1">
+              <span>{item.label}</span>
+              <span aria-hidden="true">{item.label}</span>
+            </span>
           </span>
+          {current && (
+            <motion.span
+              layoutId="portfolio-nav-underline"
+              aria-hidden="true"
+              transition={indicatorTransition}
+              className="pointer-events-none absolute inset-x-3 bottom-1.5 h-[1.5px] rounded-full bg-ink xl:inset-x-3.5"
+            />
+          )}
         </a>
       </li>
     );
@@ -200,8 +208,8 @@ export function SectionNav({ items, visible }: SectionNavProps) {
                         className={cn(
                           'flex min-h-[44px] items-center justify-between rounded-lg px-3 text-sm transition-colors',
                           current
-                            ? 'bg-[#1a73e8]/18 font-semibold text-accent'
-                            : 'text-ink-soft hover:bg-line hover:text-ink',
+                            ? 'bg-white/[0.08] font-bold text-ink'
+                            : 'text-ink-muted hover:bg-line hover:text-ink',
                           FOCUS_RING
                         )}
                       >
