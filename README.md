@@ -23,7 +23,7 @@ Focused on **Data Analytics, Applied Statistics, Machine Learning, and Mathemati
 
 - 🔬 **Data Analytics Staff** at *Statistics Center & Survey Independent* (SC-SCSI).
 - 🎓 **Teaching Assistant** for *Non-Parametric Statistics* and *Algorithms & Programming*.
-- 🏆 **Bakti BCA Scholarship Awardee 2025** (Selected among 700+ applicants).
+- 🏆 **BaktiBCA Scholarship 2026 Awardee (BaktiChampions 2026)** (Selected among 700+ applicants).
 - 🚀 **Project Leader** at *Bakti Champions Movement*.
 - 🏅 **Best Intern & Best Junior Staff** at BEM Universitas Diponegoro.
 

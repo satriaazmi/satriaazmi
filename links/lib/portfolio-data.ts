@@ -164,7 +164,7 @@ export const ORGANIZATIONS: OrgGroup[] = [
         end: 'Present',
         current: true,
         summary:
-          'Provides statistical consulting and data processing for internal and external clients. Analyzes client datasets in R, Python, and SPSS and runs data quality checks on deliverables.',
+          'Completed 8 client data analysis projects covering panel data, SEM-PLS, MRA, and path analysis using R, Python, and SPSS, with data quality checks on every deliverable.',
       },
     ],
   },
@@ -308,18 +308,17 @@ export const AWARDS: AwardEntry[] = [
     issuer: 'Satria Data 2026',
   },
   {
+    id: 'bakti-bca',
+    year: '2026',
+    title: 'BaktiBCA Scholarship 2026 Awardee (BaktiChampions 2026)',
+    issuer: 'BCA',
+  },
+  {
     id: 'best-young-staff',
     year: '2025',
     month: 'Dec',
     title: 'Best Young Staff 2025, Secretariat Bureau',
     issuer: 'BEM Universitas Diponegoro',
-  },
-  {
-    id: 'bakti-bca',
-    year: '2025',
-    month: 'Nov',
-    title: 'BaktiBCA Scholarship Awardee',
-    issuer: 'BCA',
   },
   {
     id: 'best-intern',
@@ -359,7 +358,7 @@ export const EDUCATION: EducationEntry[] = [
     start: 'Aug 2024',
     end: 'Aug 2028',
     score: { value: '3.98', scale: '/ 4.00', label: 'GPA, 88 credits' },
-    notes: ['BaktiBCA Scholarship 2025 recipient.'],
+    notes: ['BaktiBCA Scholarship 2026 recipient (BaktiChampions 2026).'],
   },
   {
     id: 'man2kudus',

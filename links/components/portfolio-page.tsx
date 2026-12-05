@@ -117,16 +117,15 @@ const HERO_DOSSIERS: EliasBook[] = [
 
 const HERO_NOTES = {
   eyebrow: 'Field notes',
-  greeting: 'Working notes,',
+  greeting: 'Highlights,',
   stamp: 'Logged',
   postmark: 'UNDIP',
   seal: 'SA',
   sealing: 'Archived note',
   messages: [
-    OWNER_PROFILE.position,
-    'PANENVISION pairs a forecasting ensemble (MASE 0.312) with MILP optimization for Central Java food security.',
-    'UCL 2026/27 runs 50,000 Monte Carlo replications from a Poisson GLM on 2,867 UEFA matches.',
-    'KOMPAS TERDIDIK combines K-Medoids clustering and Random Effects panel regression across 35 Central Java regencies.',
+    'BaktiChampions 2026: Project Leader for BaktiChampionsMovement (Tempe Sejahtera UMKM) and National Summit Top Performer.',
+    'SC-SCSI Data Analysis Staff: completed 8 client data analysis projects covering panel data, SEM-PLS, MRA, and path analysis.',
+    'BEM Universitas Diponegoro: Secretary of Kesejahteraan Mahasiswa (50,000+ students), previously Best Intern and Best Young Staff.',
   ],
   counter: 'Note',
 };
