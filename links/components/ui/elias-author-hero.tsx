@@ -31,7 +31,14 @@ import {
   useTransform,
 } from 'motion/react';
 import type { MotionStyle, Transition } from 'motion/react';
-import { ArrowDownIcon, ArrowRightIcon, ArrowUpRightIcon, PauseIcon, PlayIcon } from 'lucide-react';
+import {
+  ArrowDownIcon,
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  ChevronDownIcon,
+  PauseIcon,
+  PlayIcon,
+} from 'lucide-react';
 
 const cn = (...classes: Array<string | false | null | undefined>) =>
   classes.filter(Boolean).join(' ');
@@ -722,14 +729,94 @@ const NavLink = ({ label, href, active = false, step }: NavLinkProps) => {
 };
 
 const HeroNavbar = () => {
-  const { BRAND, MOTION, NAV_CTA, NAV_LINKS, NAV_STATUS } = useElias();
+  const { BRAND, MOTION, NAV_CTA, NAV_LINKS } = useElias();
   const reduceMotion = useReduce();
   const started = useIntroStarted();
   const { left, right } = NAV_LINKS;
+  const allLinks = [...left, ...right];
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        btnRef.current?.focus();
+      }
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
+    };
+  }, [menuOpen]);
 
   return (
-    <header className="ea-wrap">
+    <header className="ea-wrap relative z-30">
       <nav aria-label="Main" className="ea-nav">
+        {/* Mobile & Tablet dropdown menu mirroring the dark portfolio navbar */}
+        <div ref={menuRef} className="ea-nav-mobile-menu relative justify-self-start lg:hidden">
+          <button
+            ref={btnRef}
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="hero-section-menu"
+            onClick={() => setMenuOpen((v) => !v)}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#111318]/25 bg-white px-3.5 text-xs font-medium tracking-[0.06em] text-[#111318] uppercase transition-colors hover:border-[#1a73e8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a73e8]"
+          >
+            <span>Menu</span>
+            <ChevronDownIcon
+              className={cn('h-3.5 w-3.5 transition-transform', menuOpen && 'rotate-180')}
+              aria-hidden="true"
+            />
+          </button>
+
+          {menuOpen && (
+            <ul
+              id="hero-section-menu"
+              className="menu-pop absolute left-0 top-[calc(100%+0.5rem)] z-50 min-w-[14rem] rounded-2xl border border-[#cbd5e1] bg-white p-1.5 shadow-[0_20px_44px_-16px_rgba(17,19,24,0.22)]"
+            >
+              {allLinks.map((link) => (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#111318] transition-colors hover:bg-[#f1f4f9] hover:text-[#1a73e8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a73e8]"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+              {NAV_CTA && (
+                <li>
+                  <a
+                    href={NAV_CTA.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-semibold text-[#d93025] transition-colors hover:bg-[#fce8e6]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a73e8]"
+                  >
+                    {NAV_CTA.label}
+                  </a>
+                </li>
+              )}
+            </ul>
+          )}
+        </div>
+
+        <ul className="ea-nav-left">
+          {left.map((link, index) => (
+            <NavLink key={link.label} {...link} step={left.length - 1 - index} />
+          ))}
+        </ul>
+
         <a
           href={BRAND.href}
           className="ea-nav-logo font-ea-display text-ea-accent overflow-y-clip leading-none font-black tracking-[-0.045em] uppercase focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1a73e8]"
@@ -744,46 +831,22 @@ const HeroNavbar = () => {
           </m.span>
         </a>
 
-        {(NAV_STATUS.label || NAV_STATUS.detail) && (
-          <m.p
-            className="ea-nav-status"
-            initial={{ opacity: 0 }}
-            animate={started ? { opacity: 1 } : undefined}
-            transition={reveal(reduceMotion, MOTION.delays.nav + 0.45, 0.75)}
+        <div className="ea-nav-right-wrap">
+          <ul className="ea-nav-right">
+            {right.map((link, index) => (
+              <NavLink key={link.label} {...link} step={index} />
+            ))}
+          </ul>
+
+          <m.div
+            className="ea-nav-cta"
+            initial={{ opacity: 0, transform: 'translateY(8px)' }}
+            animate={started ? { opacity: 1, transform: 'translateY(0px)' } : undefined}
+            transition={reveal(reduceMotion, MOTION.delays.nav + 0.14 + right.length * 0.07, 0.75)}
           >
-            <span aria-hidden className="ea-nav-status-dot" />
-            {NAV_STATUS.label}
-            {NAV_STATUS.detail && (
-              <>
-                <span aria-hidden className="text-ea-red">
-                  ·
-                </span>
-                <span className="text-ea-ink">{NAV_STATUS.detail}</span>
-              </>
-            )}
-          </m.p>
-        )}
-
-        <ul className="ea-nav-left">
-          {left.map((link, index) => (
-            <NavLink key={link.label} {...link} step={left.length - 1 - index} />
-          ))}
-        </ul>
-
-        <ul className="ea-nav-right">
-          {right.map((link, index) => (
-            <NavLink key={link.label} {...link} step={index} />
-          ))}
-        </ul>
-
-        <m.div
-          className="ea-nav-cta"
-          initial={{ opacity: 0, transform: 'translateY(8px)' }}
-          animate={started ? { opacity: 1, transform: 'translateY(0px)' } : undefined}
-          transition={reveal(reduceMotion, MOTION.delays.nav + 0.14 + right.length * 0.07, 0.75)}
-        >
-          {NAV_CTA && <InkButton label={NAV_CTA.label} href={NAV_CTA.href} icon="up-right" />}
-        </m.div>
+            {NAV_CTA && <InkButton label={NAV_CTA.label} href={NAV_CTA.href} icon="up-right" />}
+          </m.div>
+        </div>
       </nav>
     </header>
   );
@@ -1688,42 +1751,39 @@ const BLOCK_CSS = `
 }
 
 .ea-nav {
-  container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(4, auto);
-  justify-content: space-between;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  row-gap: 6px;
-  padding-block: 14px 6px;
+  gap: 12px;
+  padding-block: 12px;
 }
 
 .ea-nav-logo {
-  grid-row: 1;
-  grid-column: 1 / -1;
   justify-self: center;
-}
-
-.ea-nav-cta {
-  grid-row: 1;
-  grid-column: 1 / -1;
-  justify-self: end;
+  font-size: 24px;
 }
 
 .ea-nav-left,
 .ea-nav-right {
-  display: contents;
+  display: none;
   white-space: nowrap;
 }
 
-.ea-nav-left > li,
-.ea-nav-right > li {
-  grid-row: 2;
+.ea-nav-right-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  justify-self: end;
+  gap: 12px;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 639px) {
   .ea-nav-cta .ea-cta {
     gap: 0;
     padding: 4px;
+    width: 44px;
+    height: 44px;
+    justify-content: center;
   }
 
   .ea-nav-cta .ea-cta-label {
@@ -1735,8 +1795,6 @@ const BLOCK_CSS = `
     white-space: nowrap;
   }
 }
-
-.ea-nav-status { display: none; }
 
 .ea-roll {
   position: relative;
@@ -1762,8 +1820,9 @@ const BLOCK_CSS = `
 }
 
 .ea-nav-link {
-  font-size: clamp(12px, 3.2vw, 13px);
+  font-size: 12px;
   letter-spacing: 0.06em;
+  padding-inline: 10px;
 }
 
 .ea-nav-link[aria-current='page']::before {
@@ -1774,66 +1833,55 @@ const BLOCK_CSS = `
   background: var(--color-ea-red);
 }
 
-.ea-nav-logo { font-size: 26px; }
-
 @media (min-width: 640px) {
+  .ea-nav-logo { font-size: 28px; }
+}
+
+@media (min-width: 1024px) {
   .ea-nav {
-    --ea-nav-u: calc(100cqw / 1280);
-    --ea-nav-gap: clamp(16px, 2.5vw, 28px);
-    grid-template-columns: 1fr auto 1fr;
-    grid-template-areas: 'left logo right';
-    justify-content: normal;
     height: var(--ea-nav-h);
     padding-block: 0;
   }
 
-  .ea-nav-logo { grid-area: logo; }
-  .ea-nav-left, .ea-nav-right { display: flex; }
-
   .ea-nav-left {
-    grid-area: left;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
     justify-self: end;
-    gap: var(--ea-nav-gap);
-    margin-right: var(--ea-nav-gap);
+    gap: 4px;
+    padding-right: 16px;
+  }
+
+  .ea-nav-right-wrap {
+    width: 100%;
+    justify-content: space-between;
+    padding-left: 16px;
   }
 
   .ea-nav-right {
-    grid-area: right;
-    justify-self: start;
-    gap: var(--ea-nav-gap);
-    margin-left: var(--ea-nav-gap);
+    display: flex;
+    align-items: center;
+    gap: 4px;
   }
-
-  .ea-nav-cta { grid-area: right; }
-  .ea-nav-link { font-size: clamp(12.5px, 13.5 * var(--ea-nav-u), 14.5px); }
-  .ea-nav-logo { font-size: clamp(24px, 28 * var(--ea-nav-u), 30px); }
-}
-
-@media (min-width: 1024px) {
-  .ea-nav { --ea-nav-gap: clamp(28px, 50 * var(--ea-nav-u), 68px); }
 }
 
 @media (min-width: 1280px) {
-  .ea-nav-status {
-    grid-area: left;
-    justify-self: start;
-    display: inline-flex;
-    align-items: center;
+  .ea-nav-left {
     gap: 8px;
-    color: var(--color-ea-muted);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    white-space: nowrap;
+    padding-right: 32px;
   }
 
-  .ea-nav-status-dot {
-    width: 7px;
-    height: 7px;
-    margin-right: 2px;
-    border-radius: 50%;
-    background: var(--color-ea-accent);
+  .ea-nav-right-wrap {
+    padding-left: 32px;
+  }
+
+  .ea-nav-right {
+    gap: 8px;
+  }
+
+  .ea-nav-link {
+    font-size: 12.5px;
+    padding-inline: 12px;
   }
 }
 

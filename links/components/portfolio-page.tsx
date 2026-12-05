@@ -166,11 +166,10 @@ export function PortfolioPage() {
     };
   }, []);
 
-  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.965]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.72]);
-  const sheetInset = useTransform(scrollYProgress, [0, 0.85], [3.2, 0]);
-  const sheetRadius = useTransform(scrollYProgress, [0, 0.85], [38, 0]);
-  const sheetClipPath = useMotionTemplate`inset(0% ${sheetInset}% 0% ${sheetInset}% round ${sheetRadius}px ${sheetRadius}px 0px 0px)`;
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.935]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.5]);
+  const sheetFactor = useTransform(scrollYProgress, [0, 0.22, 0.54, 0.88], [1, 0.48, 0.12, 0]);
+  const sheetClipPath = useMotionTemplate`inset(0% calc(var(--sheet-max-inset, 28%) * ${sheetFactor}) 0% calc(var(--sheet-max-inset, 28%) * ${sheetFactor}) round calc(var(--sheet-max-radius, 56px) * ${sheetFactor}) calc(var(--sheet-max-radius, 56px) * ${sheetFactor}) 0px 0px)`;
 
   return (
     <div id="top" className="relative min-h-screen w-full overflow-x-clip bg-[#ffffff]">
@@ -194,12 +193,15 @@ export function PortfolioPage() {
             brand={{ name: "'AZMI", href: '#top' }}
             navLinks={{
               left: [
-                { label: 'Home', href: '#top', active: true },
                 { label: 'Projects', href: '#projects' },
-              ],
-              right: [
                 { label: 'Experience', href: '#experience' },
                 { label: 'Organizations', href: '#organizations' },
+                { label: 'Volunteer', href: '#volunteer' },
+              ],
+              right: [
+                { label: 'Awards', href: '#awards' },
+                { label: 'Education', href: '#education' },
+                { label: 'Skills', href: '#skills' },
               ],
             }}
             navCta={{ label: 'Contact', href: '#contact' }}

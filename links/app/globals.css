@@ -26,6 +26,38 @@
   --surface: rgba(8, 10, 15, 0.28);
   --surface-raised: rgba(15, 19, 28, 0.88);
   --surface-nav: rgba(11, 14, 21, 0.96);
+
+  /* Compact-to-fullscreen dark sheet entrance scale */
+  --sheet-max-inset: 13%;
+  --sheet-max-radius: 32px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --sheet-max-inset: 18%;
+    --sheet-max-radius: 40px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --sheet-max-inset: 22%;
+    --sheet-max-radius: 48px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --sheet-max-inset: 26%;
+    --sheet-max-radius: 52px;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --sheet-max-inset: 28%;
+    --sheet-max-radius: 56px;
+  }
 }
 
 @theme inline {
