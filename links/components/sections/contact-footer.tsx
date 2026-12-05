@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { CopyEmailButton } from '@/components/copy-email-button';
 import { ProfileIcon } from '@/components/profile-icon';
@@ -77,6 +79,14 @@ export function ContactFooter({
         </span>
         <a
           href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+            if (window.location.hash) {
+              window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+          }}
           className="inline-flex min-h-[44px] items-center text-ink-soft underline-offset-4 hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Back to top

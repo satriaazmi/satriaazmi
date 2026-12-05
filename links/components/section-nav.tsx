@@ -209,6 +209,13 @@ export function SectionNav({ items, visible }: SectionNavProps) {
         <a
           href="#top"
           aria-label="Back to top, 'Azmi"
+          onClick={(e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+            if (window.location.hash) {
+              window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+          }}
           className={cn(
             'justify-self-center font-display text-[24px] leading-none font-black tracking-[-0.045em] text-accent uppercase transition-opacity hover:opacity-85 sm:text-[28px]',
             FOCUS_RING

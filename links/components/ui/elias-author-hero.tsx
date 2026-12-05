@@ -1538,7 +1538,6 @@ const HeroSection = () => {
   return (
     <section
       ref={sectionRef}
-      id="top"
       aria-label={`${NAME.first} ${NAME.last}`}
       className={cn(
         'ea-hero bg-ea-page text-ea-ink font-ea-sans relative',
