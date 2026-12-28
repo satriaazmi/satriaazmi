@@ -155,6 +155,21 @@ export function PortfolioArchive({
     offset: ['start start', 'end end'],
   });
 
+  // Scroll-coupled entrance as Portfolio Archive emerges out of the white PORTFOLIO portal
+  const { scrollYProgress: enterProgress } = useScroll({
+    target: runwayRef,
+    offset: ['start end', 'start start'],
+  });
+
+  const headerEnterY = useTransform(enterProgress, [0.1, 0.85], [46, 0]);
+  const headerEnterOpacity = useTransform(enterProgress, [0.1, 0.72], [0, 1]);
+  const deckEnterX = useTransform(enterProgress, [0.14, 0.92], [130, 0]);
+  const deckEnterY = useTransform(enterProgress, [0.14, 0.92], [40, 0]);
+  const deckEnterScale = useTransform(enterProgress, [0.14, 0.92], [0.93, 1]);
+  const deckEnterOpacity = useTransform(enterProgress, [0.14, 0.78], [0, 1]);
+  const meterEnterOpacity = useTransform(enterProgress, [0.35, 0.92], [0, 1]);
+  const meterEnterY = useTransform(enterProgress, [0.35, 0.92], [18, 0]);
+
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     if (!pinnedMode) return;
     if (Math.abs(latest - lastScrollProgressRef.current) > 0.002) {
@@ -226,25 +241,36 @@ export function PortfolioArchive({
     const isSvg = project.screenshot?.endsWith('.svg') ?? false;
 
     return (
-      <article
+      <motion.div
         key={project.id}
-        id={`mission-${project.id}`}
-        onMouseEnter={() => setHoveredCardId(project.id)}
-        onMouseLeave={() => setHoveredCardId((cur) => (cur === project.id ? null : cur))}
-        onFocus={() => setHoveredCardId(project.id)}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-            setHoveredCardId((cur) => (cur === project.id ? null : cur));
-          }
+        initial={reduceMotion ? false : { opacity: 0, y: 28, scale: 0.95 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: false, amount: 0.1 }}
+        transition={{
+          duration: 0.5,
+          delay: Math.min(index, 2) * 0.06,
+          ease: FLUID_EASE,
         }}
-        className={cn(
-          'group relative flex w-[84vw] shrink-0 snap-start flex-col rounded-2xl border bg-white transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:w-[400px] lg:w-[410px]',
-          isHovered
-            ? 'z-20 -translate-y-1.5 border-[#1a73e8]/65 shadow-[0_26px_56px_-24px_rgba(17,19,24,0.28)]'
-            : 'z-10 border-[#dce3ee]',
-          isDimmed && 'scale-[0.985] opacity-55 blur-[1.5px]'
-        )}
+        className="flex shrink-0 snap-start"
       >
+        <article
+          id={`mission-${project.id}`}
+          onMouseEnter={() => setHoveredCardId(project.id)}
+          onMouseLeave={() => setHoveredCardId((cur) => (cur === project.id ? null : cur))}
+          onFocus={() => setHoveredCardId(project.id)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+              setHoveredCardId((cur) => (cur === project.id ? null : cur));
+            }
+          }}
+          className={cn(
+            'group relative flex w-[84vw] flex-col rounded-2xl border bg-white transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:w-[400px] lg:w-[410px]',
+            isHovered
+              ? 'z-20 -translate-y-1.5 border-[#1a73e8]/65 shadow-[0_26px_56px_-24px_rgba(17,19,24,0.28)]'
+              : 'z-10 border-[#dce3ee]',
+            isDimmed && 'scale-[0.985] opacity-55 blur-[1.5px]'
+          )}
+        >
         <AnimatePresence>
           {isHovered && !reduceMotion && (
             <FloatingFilePopover
@@ -384,7 +410,8 @@ export function PortfolioArchive({
             </div>
           </div>
         </div>
-      </article>
+        </article>
+      </motion.div>
     );
   };
 
@@ -395,22 +422,33 @@ export function PortfolioArchive({
     const isSvg = award.photoSrc?.endsWith('.svg') ?? false;
 
     return (
-      <article
+      <motion.div
         key={award.id}
-        tabIndex={0}
-        onMouseEnter={() => setHoveredCardId(award.id)}
-        onMouseLeave={() => setHoveredCardId((cur) => (cur === award.id ? null : cur))}
-        onFocus={() => setHoveredCardId(award.id)}
-        onBlur={() => setHoveredCardId((cur) => (cur === award.id ? null : cur))}
-        className={cn(
-          'group relative flex w-[82vw] shrink-0 snap-start flex-col rounded-2xl border bg-white transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:w-[340px] lg:w-[350px]',
-          isHovered
-            ? 'z-20 -translate-y-1.5 border-[#1a73e8]/65 shadow-[0_24px_50px_-24px_rgba(17,19,24,0.26)]'
-            : 'z-10 border-[#dce3ee]',
-          isDimmed && 'scale-[0.985] opacity-55 blur-[1.5px]',
-          FOCUS_RING
-        )}
+        initial={reduceMotion ? false : { opacity: 0, y: 28, scale: 0.95 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: false, amount: 0.1 }}
+        transition={{
+          duration: 0.5,
+          delay: Math.min(idx, 2) * 0.06,
+          ease: FLUID_EASE,
+        }}
+        className="flex shrink-0 snap-start"
       >
+        <article
+          tabIndex={0}
+          onMouseEnter={() => setHoveredCardId(award.id)}
+          onMouseLeave={() => setHoveredCardId((cur) => (cur === award.id ? null : cur))}
+          onFocus={() => setHoveredCardId(award.id)}
+          onBlur={() => setHoveredCardId((cur) => (cur === award.id ? null : cur))}
+          className={cn(
+            'group relative flex w-[82vw] flex-col rounded-2xl border bg-white transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:w-[340px] lg:w-[350px]',
+            isHovered
+              ? 'z-20 -translate-y-1.5 border-[#1a73e8]/65 shadow-[0_24px_50px_-24px_rgba(17,19,24,0.26)]'
+              : 'z-10 border-[#dce3ee]',
+            isDimmed && 'scale-[0.985] opacity-55 blur-[1.5px]',
+            FOCUS_RING
+          )}
+        >
         <AnimatePresence>
           {isHovered && !reduceMotion && (
             <FloatingFilePopover
@@ -500,7 +538,8 @@ export function PortfolioArchive({
             {award.issuer}
           </p>
         </div>
-      </article>
+        </article>
+      </motion.div>
     );
   };
 
@@ -530,10 +569,15 @@ export function PortfolioArchive({
         )}
       >
         <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          style={
+            pinnedMode
+              ? { y: headerEnterY, opacity: headerEnterOpacity }
+              : undefined
+          }
+          initial={pinnedMode || reduceMotion ? false : { opacity: 0, y: 24 }}
+          whileInView={pinnedMode ? undefined : { opacity: 1, y: 0 }}
           viewport={{ once: false, amount: 0.25 }}
-          transition={{ duration: 0.5, ease: FLUID_EASE }}
+          transition={{ duration: 0.55, ease: FLUID_EASE }}
           className="mb-4 flex flex-col gap-5 border-b border-[#e2e8f0] pb-5 lg:flex-row lg:items-end lg:justify-between"
         >
           <div>
@@ -621,35 +665,45 @@ export function PortfolioArchive({
 
         {pinnedMode ? (
           <div ref={desktopViewportRef} className="relative w-full overflow-x-clip pt-9 pb-4">
-            <AnimatePresence mode="wait" initial={false}>
-              {activeTab === 'projects' ? (
-                <motion.div
-                  key="desktop-projects-track"
-                  ref={setProjectsTrackNode}
-                  style={{ x: projectsX }}
-                  initial={{ opacity: 0, y: 14, scale: 0.985 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -14, scale: 0.985 }}
-                  transition={{ duration: 0.32, ease: FLUID_EASE }}
-                  className="flex w-max gap-5 will-change-transform"
-                >
-                  {projects.map(renderProjectCard)}
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="desktop-awards-track"
-                  ref={setAwardsTrackNode}
-                  style={{ x: awardsX }}
-                  initial={{ opacity: 0, y: 14, scale: 0.985 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -14, scale: 0.985 }}
-                  transition={{ duration: 0.32, ease: FLUID_EASE }}
-                  className="flex w-max gap-5 will-change-transform"
-                >
-                  {awards.map(renderAwardCard)}
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <motion.div
+              style={{
+                x: deckEnterX,
+                y: deckEnterY,
+                scale: deckEnterScale,
+                opacity: deckEnterOpacity,
+                transformOrigin: 'left center',
+              }}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {activeTab === 'projects' ? (
+                  <motion.div
+                    key="desktop-projects-track"
+                    ref={setProjectsTrackNode}
+                    style={{ x: projectsX }}
+                    initial={{ opacity: 0, y: 18, scale: 0.975 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -18, scale: 0.975 }}
+                    transition={{ duration: 0.34, ease: FLUID_EASE }}
+                    className="flex w-max gap-5 will-change-transform"
+                  >
+                    {projects.map(renderProjectCard)}
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="desktop-awards-track"
+                    ref={setAwardsTrackNode}
+                    style={{ x: awardsX }}
+                    initial={{ opacity: 0, y: 18, scale: 0.975 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -18, scale: 0.975 }}
+                    transition={{ duration: 0.34, ease: FLUID_EASE }}
+                    className="flex w-max gap-5 will-change-transform"
+                  >
+                    {awards.map(renderAwardCard)}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
           </div>
         ) : (
           <div
@@ -662,7 +716,14 @@ export function PortfolioArchive({
           </div>
         )}
 
-        <div className="mt-4 flex items-center gap-4 text-xs font-semibold text-[#525866]">
+        <motion.div
+          style={
+            pinnedMode
+              ? { opacity: meterEnterOpacity, y: meterEnterY }
+              : undefined
+          }
+          className="mt-4 flex items-center gap-4 text-xs font-semibold text-[#525866]"
+        >
           <span className="shrink-0 text-[#111318]">
             {activeTab === 'projects'
               ? `PROJECTS · ${String(projects.length).padStart(2, '0')} ITEMS`
@@ -681,7 +742,7 @@ export function PortfolioArchive({
               ? 'SCROLL RIGHT -> NEXT: AWARDS'
               : 'END OF ARCHIVE · CONTINUE SCROLLING'}
           </span>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
