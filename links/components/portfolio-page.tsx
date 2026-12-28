@@ -14,8 +14,10 @@ import { ParticleCanvas } from '@/components/ui/particle-canvas';
 import { SectionNav, type NavItem } from '@/components/section-nav';
 import { OverviewBento } from '@/components/sections/overview-bento';
 import { CredentialsBand } from '@/components/sections/credentials-band';
+import { PortfolioPortalTransition } from '@/components/sections/portfolio-portal';
 import { PortfolioArchive } from '@/components/sections/portfolio-archive';
 import { CaseStudyModal } from '@/components/sections/case-study-modal';
+import { KineticRibbon } from '@/components/sections/kinetic-ribbon';
 import { MomentsContactSheet } from '@/components/sections/moments-contact-sheet';
 import { PhysicsSkillsFooter } from '@/components/sections/physics-skills-footer';
 import {
@@ -336,9 +338,14 @@ export function PortfolioPage() {
               onTabChange={setCredentialTab}
             />
           </div>
+
+          {/* Transition 3: Scroll-pinned PORTFOLIO zoom-through portal wiping dark -> pure white */}
+          <div className="relative z-10">
+            <PortfolioPortalTransition />
+          </div>
         </div>
 
-        {/* Zone 2 (Crisp Light Editorial): Tabbed Portfolio Archive & Beyond the Dataset Polaroids */}
+        {/* Zone 2 (Crisp Light Editorial): Tabbed Portfolio Archive, Kinetic Ribbon & Polaroids */}
         <main id="portfolio-content" className="relative z-10">
           <PortfolioArchive
             projects={ALL_ARCHIVE_PROJECTS}
@@ -347,6 +354,8 @@ export function PortfolioPage() {
             onTabChange={setArchiveTab}
             onSelectProject={setSelectedProject}
           />
+
+          <KineticRibbon />
 
           <MomentsContactSheet moments={MOMENTS} />
         </main>

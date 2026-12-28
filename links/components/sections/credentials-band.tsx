@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import type {
   EducationEntry,
@@ -23,6 +23,7 @@ interface CredentialsBandProps {
 const FOCUS_RING =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 const TAB_SPRING = { type: 'spring', stiffness: 380, damping: 32, mass: 0.78 } as const;
+const FLUID_EASE = [0.16, 1, 0.3, 1] as const;
 
 export function CredentialsBand({
   education,
@@ -37,8 +38,8 @@ export function CredentialsBand({
   const otherVolunteer = volunteer.filter((v) => !v.featured);
 
   return (
-    <div className="space-y-16 pb-20 sm:space-y-20 sm:pb-28">
-      {/* Row 1: Asymmetric 2-column Education + Experience */}
+    <div className="space-y-16 pb-10 sm:space-y-20 sm:pb-16">
+      {/* Row 1: Asymmetric 2-column Education + Experience with staggered fluid reveals */}
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
         {/* Education (left 5 cols) */}
         <section
@@ -46,7 +47,13 @@ export function CredentialsBand({
           aria-labelledby="education-heading"
           className="scroll-mt-24 lg:col-span-5"
         >
-          <header className="mb-6 flex items-baseline justify-between border-b border-line-strong pb-3">
+          <motion.header
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.55, ease: FLUID_EASE }}
+            className="mb-6 flex items-baseline justify-between border-b border-line-strong pb-3"
+          >
             <h2
               id="education-heading"
               className="font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-[1.85rem]"
@@ -54,13 +61,17 @@ export function CredentialsBand({
               Education
             </h2>
             <span className="font-mono text-xs text-ink-muted">n = {education.length}</span>
-          </header>
+          </motion.header>
 
           <ol className="space-y-4">
             {education.map((entry, idx) => (
-              <li
+              <motion.li
                 key={entry.id}
-                className="rounded-2xl border border-line bg-[#0e131e]/95 p-5 transition-colors hover:border-line-strong"
+                initial={reduceMotion ? false : { opacity: 0, y: 28, scale: 0.98 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.6, delay: idx * 0.08, ease: FLUID_EASE }}
+                className="rounded-2xl border border-line bg-[#0e131e]/95 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-baseline gap-2.5">
@@ -90,7 +101,7 @@ export function CredentialsBand({
                     {entry.notes.join(' ')}
                   </p>
                 )}
-              </li>
+              </motion.li>
             ))}
           </ol>
         </section>
@@ -101,7 +112,13 @@ export function CredentialsBand({
           aria-labelledby="experience-heading"
           className="scroll-mt-24 lg:col-span-7"
         >
-          <header className="mb-6 flex items-baseline justify-between border-b border-line-strong pb-3">
+          <motion.header
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.55, ease: FLUID_EASE }}
+            className="mb-6 flex items-baseline justify-between border-b border-line-strong pb-3"
+          >
             <h2
               id="experience-heading"
               className="font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-[1.85rem]"
@@ -109,13 +126,17 @@ export function CredentialsBand({
               Experience
             </h2>
             <span className="font-mono text-xs text-ink-muted">n = {experience.length}</span>
-          </header>
+          </motion.header>
 
           <ol className="space-y-4">
             {experience.map((entry, idx) => (
-              <li
+              <motion.li
                 key={entry.id}
-                className="rounded-2xl border border-line bg-[#0e131e]/95 p-5 transition-colors hover:border-line-strong"
+                initial={reduceMotion ? false : { opacity: 0, y: 28, scale: 0.98 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.6, delay: idx * 0.08, ease: FLUID_EASE }}
+                className="rounded-2xl border border-line bg-[#0e131e]/95 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong"
               >
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
                   <div className="flex items-baseline gap-2.5">
@@ -156,16 +177,20 @@ export function CredentialsBand({
                     ))}
                   </div>
                 )}
-              </li>
+              </motion.li>
             ))}
           </ol>
         </section>
       </div>
 
-      {/* Row 2: Tabbed Organizations & Volunteer Switcher (preserves both #organizations and #volunteer anchors) */}
-      <section
+      {/* Row 2: Tabbed Organizations & Volunteer Switcher with AnimatePresence */}
+      <motion.section
         id="organizations"
         aria-labelledby="orgs-volunteer-heading"
+        initial={reduceMotion ? false : { opacity: 0, y: 32 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.65, ease: FLUID_EASE }}
         className="scroll-mt-24 rounded-3xl border border-line-strong bg-[#0c1019]/95 p-5 sm:p-8"
       >
         <span id="volunteer" className="scroll-mt-24" aria-hidden="true" />
@@ -225,90 +250,104 @@ export function CredentialsBand({
           </LayoutGroup>
         </div>
 
-        {activeTab === 'organizations' ? (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-            {organizations.map((group) => (
-              <div
-                key={group.id}
-                className="flex flex-col rounded-2xl border border-line bg-[#111623] p-5"
-              >
-                <div className="mb-3 border-b border-line pb-3">
-                  <h3 className="font-display text-base font-bold text-ink">{group.name}</h3>
-                  <p className="mt-0.5 font-mono text-xs text-ink-muted">
-                    {group.place} · {group.span}
-                  </p>
-                </div>
-
-                <ol className="space-y-4">
-                  {group.roles.map((role) => (
-                    <li key={`${group.id}-${role.title}`}>
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-sm font-semibold text-ink">{role.title}</span>
-                      </div>
-                      <div className="mt-0.5 font-mono text-xs text-accent">
-                        {role.start} - {role.end}
-                      </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-                        {role.summary}
-                      </p>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {featuredVolunteer && (
-              <div className="rounded-2xl border border-[#8ab4f8]/30 bg-[#101c31] p-5 sm:p-6">
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                  <div>
-                    <h3 className="font-display text-lg font-bold text-ink">
-                      {featuredVolunteer.event}
-                    </h3>
-                    <p className="mt-0.5 text-sm font-medium text-accent">
-                      {featuredVolunteer.role} · {featuredVolunteer.org}
-                    </p>
-                  </div>
-                  <span className="font-mono text-xs text-ink-soft">
-                    {featuredVolunteer.start} - {featuredVolunteer.end}
-                  </span>
-                </div>
-                <ul className="mt-4 grid grid-cols-1 gap-2.5 text-sm leading-relaxed text-ink-soft sm:grid-cols-2">
-                  {featuredVolunteer.summary.map((line) => (
-                    <li key={line} className="flex gap-2">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-red" />
-                      <span>{line}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {otherVolunteer.map((entry) => (
-                <li
-                  key={entry.id}
-                  className="rounded-xl border border-line bg-[#111623] p-4"
+        <AnimatePresence mode="wait" initial={false}>
+          {activeTab === 'organizations' ? (
+            <motion.div
+              key="organizations"
+              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: -10 }}
+              transition={{ duration: 0.34, ease: FLUID_EASE }}
+              className="grid grid-cols-1 gap-5 lg:grid-cols-3"
+            >
+              {organizations.map((group) => (
+                <div
+                  key={group.id}
+                  className="flex flex-col rounded-2xl border border-line bg-[#111623] p-5 transition-colors hover:border-line-strong"
                 >
-                  <div className="font-mono text-xs text-ink-muted">
-                    {entry.start} - {entry.end}
-                  </div>
-                  <h4 className="mt-1.5 font-display text-sm font-bold text-ink">
-                    {entry.event}
-                  </h4>
-                  <div className="mt-0.5 text-xs font-medium text-accent">{entry.role}</div>
-                  {entry.summary[0] && (
-                    <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-                      {entry.summary[0]}
+                  <div className="mb-3 border-b border-line pb-3">
+                    <h3 className="font-display text-base font-bold text-ink">{group.name}</h3>
+                    <p className="mt-0.5 font-mono text-xs text-ink-muted">
+                      {group.place} · {group.span}
                     </p>
-                  )}
-                </li>
+                  </div>
+
+                  <ol className="space-y-4">
+                    {group.roles.map((role) => (
+                      <li key={`${group.id}-${role.title}`}>
+                        <div className="text-sm font-semibold text-ink">{role.title}</div>
+                        <div className="mt-0.5 font-mono text-xs text-accent">
+                          {role.start} - {role.end}
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                          {role.summary}
+                        </p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               ))}
-            </ol>
-          </div>
-        )}
-      </section>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="volunteer"
+              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: -10 }}
+              transition={{ duration: 0.34, ease: FLUID_EASE }}
+              className="space-y-6"
+            >
+              {featuredVolunteer && (
+                <div className="rounded-2xl border border-[#8ab4f8]/30 bg-[#101c31] p-5 sm:p-6">
+                  <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                    <div>
+                      <h3 className="font-display text-lg font-bold text-ink">
+                        {featuredVolunteer.event}
+                      </h3>
+                      <p className="mt-0.5 text-sm font-medium text-accent">
+                        {featuredVolunteer.role} · {featuredVolunteer.org}
+                      </p>
+                    </div>
+                    <span className="font-mono text-xs text-ink-soft">
+                      {featuredVolunteer.start} - {featuredVolunteer.end}
+                    </span>
+                  </div>
+                  <ul className="mt-4 grid grid-cols-1 gap-2.5 text-sm leading-relaxed text-ink-soft sm:grid-cols-2">
+                    {featuredVolunteer.summary.map((line) => (
+                      <li key={line} className="flex gap-2">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-red" />
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {otherVolunteer.map((entry) => (
+                  <li
+                    key={entry.id}
+                    className="rounded-xl border border-line bg-[#111623] p-4 transition-colors hover:border-line-strong"
+                  >
+                    <div className="font-mono text-xs text-ink-muted">
+                      {entry.start} - {entry.end}
+                    </div>
+                    <h4 className="mt-1.5 font-display text-sm font-bold text-ink">
+                      {entry.event}
+                    </h4>
+                    <div className="mt-0.5 text-xs font-medium text-accent">{entry.role}</div>
+                    {entry.summary[0] && (
+                      <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+                        {entry.summary[0]}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.section>
     </div>
   );
 }

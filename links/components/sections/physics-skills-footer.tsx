@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUp, Check, Copy, Download, RotateCcw } from 'lucide-react';
 import { ProfileIcon } from '@/components/profile-icon';
 import type { TechToken } from '@/lib/moments-data';
@@ -459,9 +459,13 @@ export function PhysicsSkillsFooter({
         </div>
 
         {/* Interactive 2D Physics Tech-Stack Banner (#skills) */}
-        <section
+        <motion.section
           id="skills"
           aria-labelledby="skills-banner-heading"
+          initial={reduceMotion ? false : { opacity: 0, y: 28, scale: 0.97 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           className="scroll-mt-24"
         >
           <div
@@ -594,7 +598,7 @@ export function PhysicsSkillsFooter({
               </div>
             )}
           </div>
-        </section>
+        </motion.section>
 
         {/* Minimal colophon */}
         <div className="mt-6 flex flex-col items-start justify-between gap-2 font-mono text-xs text-[#525866] sm:flex-row sm:items-center">
