@@ -99,13 +99,13 @@ export function CredentialsBand({
 
   return (
     <div className="space-y-16 pb-10 sm:space-y-20 sm:pb-16">
-      {/* Row 1: Asymmetric 2-column Education + Experience with embedded photo frames */}
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
-        {/* Education (left 5 cols) */}
+      {/* Row 1: Equal-height 2-column Education (2 tall cards) + Experience (3 cards) */}
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-8">
+        {/* Education (left 5 cols, stretched flush with Experience) */}
         <section
           id="education"
           aria-labelledby="education-heading"
-          className="scroll-mt-24 lg:col-span-5"
+          className="flex scroll-mt-24 flex-col lg:col-span-5"
         >
           <motion.header
             initial={reduceMotion ? false : { opacity: 0, y: 18 }}
@@ -123,60 +123,77 @@ export function CredentialsBand({
             <span className="text-xs font-medium text-ink-muted">n = {education.length}</span>
           </motion.header>
 
-          <ol className="space-y-4">
-            {education.map((entry, idx) => (
-              <motion.li
-                key={entry.id}
-                initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: false, amount: 0.2 }}
-                transition={{ duration: 0.55, delay: idx * 0.06, ease: FLUID_EASE }}
-                className="group overflow-hidden rounded-2xl border border-line bg-[#0e131e]/95 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong sm:p-5"
-              >
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-[136px_1fr] sm:items-start">
-                  <DarkPhotoFrame
-                    photoSrc={entry.photoSrc}
-                    slotFilename={entry.slotFilename}
-                    label={entry.school}
-                    tone={idx === 0 ? 'blue' : 'red'}
-                    className="aspect-[4/3] w-full"
-                  />
+          <ol className="grid flex-1 grid-cols-1 gap-4 lg:grid-rows-2">
+            {education.map((entry, idx) => {
+              const numericVal = parseFloat(entry.score.value);
+              const numericScale = parseFloat(entry.score.scale.replace(/[^0-9.]/g, '')) || 100;
+              const pct = Math.min(100, Math.max(0, Math.round((numericVal / numericScale) * 100)));
 
-                  <div className="min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-xs font-bold text-accent-red">
-                          {String(idx + 1).padStart(2, '0')}
-                        </span>
-                        <h3 className="font-display text-base font-bold text-ink">
-                          {entry.school}
-                        </h3>
+              return (
+                <motion.li
+                  key={entry.id}
+                  initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: false, amount: 0.2 }}
+                  transition={{ duration: 0.55, delay: idx * 0.06, ease: FLUID_EASE }}
+                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-[#0e131e]/95 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong sm:p-6"
+                >
+                  <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-[172px_1fr] sm:items-center">
+                    <DarkPhotoFrame
+                      photoSrc={entry.photoSrc}
+                      slotFilename={entry.slotFilename}
+                      label={entry.school}
+                      tone={idx === 0 ? 'blue' : 'red'}
+                      className="aspect-[4/3] w-full"
+                    />
+
+                    <div className="flex min-w-0 flex-col justify-center">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-xs font-bold text-accent-red">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <h3 className="font-display text-lg leading-snug font-bold text-ink">
+                            {entry.school}
+                          </h3>
+                        </div>
                       </div>
-                      <span className="shrink-0 text-xs font-medium text-ink-muted">
-                        {entry.start.split(' ').pop()} - {entry.end.split(' ').pop()}
-                      </span>
+
+                      <p className="mt-1 text-sm text-ink-soft">{entry.program}</p>
+
+                      <div className="mt-3.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <span className="font-display text-3xl leading-none font-black tracking-[-0.035em] text-accent">
+                          {entry.score.value}
+                        </span>
+                        <span className="text-xs text-ink-muted">
+                          {entry.score.scale} · {entry.score.label}
+                        </span>
+                      </div>
+
+                      <div
+                        aria-hidden="true"
+                        className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10"
+                      >
+                        <div
+                          className={cn(
+                            'h-full rounded-full',
+                            idx === 0 ? 'bg-[#4285f4]' : 'bg-[#ea4335]'
+                          )}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
                     </div>
-
-                    <p className="mt-1 text-sm text-ink-soft">{entry.program}</p>
-
-                    <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                      <span className="font-display text-2xl font-black tracking-[-0.03em] text-accent">
-                        {entry.score.value}
-                      </span>
-                      <span className="text-xs text-ink-muted">
-                        {entry.score.scale} · {entry.score.label}
-                      </span>
-                    </div>
-
-                    {entry.notes.length > 0 && (
-                      <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-                        {entry.notes.join(' ')}
-                      </p>
-                    )}
                   </div>
-                </div>
-              </motion.li>
-            ))}
+
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs">
+                    <span className="text-ink-soft">{entry.notes.join(' ')}</span>
+                    <span className="shrink-0 font-medium text-ink-muted">
+                      {entry.start} - {entry.end}
+                    </span>
+                  </div>
+                </motion.li>
+              );
+            })}
           </ol>
         </section>
 
@@ -184,7 +201,7 @@ export function CredentialsBand({
         <section
           id="experience"
           aria-labelledby="experience-heading"
-          className="scroll-mt-24 lg:col-span-7"
+          className="flex scroll-mt-24 flex-col lg:col-span-7"
         >
           <motion.header
             initial={reduceMotion ? false : { opacity: 0, y: 18 }}

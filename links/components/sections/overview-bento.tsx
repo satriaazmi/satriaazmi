@@ -59,14 +59,14 @@ export function OverviewBento({
   const headerY = useTransform(scrollYProgress, [0, 0.7], [0, -14]);
 
   const liveBentoContent = (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
-      {/* Left: Color-coded quantitative tiles */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-5">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch lg:gap-5">
+      {/* Left: Dense quantitative tiles */}
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 lg:col-span-5 lg:grid-rows-[1.12fr_1fr]">
         <button
           type="button"
           onClick={() => onJumpToArchive('projects')}
           className={cn(
-            'group relative flex min-h-[176px] flex-col justify-between overflow-hidden rounded-2xl border border-[#4285f4]/40 bg-[#1a73e8] p-5 text-left text-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 sm:col-span-3 sm:p-6',
+            'group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#4285f4]/40 bg-[#1a73e8] p-5 text-left text-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 sm:col-span-3 sm:p-6',
             FOCUS_RING
           )}
         >
@@ -80,16 +80,30 @@ export function OverviewBento({
               />
             </span>
           </div>
-          <div>
-            <div className="font-display text-5xl leading-none font-black tracking-[-0.04em]">
+
+          <div className="my-4 flex items-end gap-4">
+            <div className="font-display text-[4.5rem] leading-[0.82] font-black tracking-[-0.06em] sm:text-[5.25rem]">
               {totalProjectsCount}
             </div>
-            <div className="mt-2 text-base font-semibold tracking-[-0.01em] text-white">
-              Shipped Analytical Works
+            <div className="min-w-0 pb-1">
+              <div className="font-display text-lg leading-tight font-extrabold tracking-[-0.02em] text-white sm:text-xl">
+                Shipped Analytical Works
+              </div>
+              <p className="mt-1 font-mono text-xs text-white/90">
+                5 live dashboards · 2 competition ML pipelines
+              </p>
             </div>
-            <p className="mt-1 font-mono text-xs text-white/90">
-              5 live dashboards · 2 competition ML pipelines
-            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5 border-t border-white/20 pt-3">
+            {['Forecasting', 'MILP', 'Panel REM', 'Computer Vision'].map((domain) => (
+              <span
+                key={domain}
+                className="rounded-md bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-white"
+              >
+                {domain}
+              </span>
+            ))}
           </div>
         </button>
 
@@ -97,14 +111,17 @@ export function OverviewBento({
           type="button"
           onClick={() => onJumpToSection('organizations')}
           className={cn(
-            'group flex min-h-[132px] flex-col justify-between rounded-2xl border border-[#2a456f] bg-[#0f1c31] p-4 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8ab4f8]',
+            'group flex min-h-[148px] flex-col justify-between rounded-2xl border border-[#2a456f] bg-[#0f1c31] p-4 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8ab4f8]',
             FOCUS_RING
           )}
         >
-          <span className="font-mono text-xs font-medium text-[#93c5fd]">SC-SCSI</span>
-          <div>
-            <div className="font-display text-3xl font-black tracking-[-0.03em] text-ink">8</div>
-            <div className="mt-1 text-xs font-medium text-ink-soft">Client Analyses</div>
+          <span className="font-mono text-xs font-semibold text-[#93c5fd]">SC-SCSI</span>
+          <div className="mt-2">
+            <div className="font-display text-5xl leading-[0.88] font-black tracking-[-0.045em] text-ink sm:text-[3.35rem]">
+              8
+            </div>
+            <div className="mt-2 text-xs font-semibold text-ink-soft">Client Analyses</div>
+            <div className="mt-0.5 text-[11px] text-ink-muted">Panel · SEM-PLS · MRA</div>
           </div>
         </button>
 
@@ -112,16 +129,17 @@ export function OverviewBento({
           type="button"
           onClick={() => onJumpToArchive('awards')}
           className={cn(
-            'group flex min-h-[132px] flex-col justify-between rounded-2xl border border-[#5c252b] bg-[#211015] p-4 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[#f28b82]',
+            'group flex min-h-[148px] flex-col justify-between rounded-2xl border border-[#5c252b] bg-[#211015] p-4 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[#f28b82]',
             FOCUS_RING
           )}
         >
-          <span className="font-mono text-xs font-medium text-[#f6aea9]">2022-2026</span>
-          <div>
-            <div className="font-display text-3xl font-black tracking-[-0.03em] text-ink">
+          <span className="font-mono text-xs font-semibold text-[#f6aea9]">2022-2026</span>
+          <div className="mt-2">
+            <div className="font-display text-5xl leading-[0.88] font-black tracking-[-0.045em] text-ink sm:text-[3.35rem]">
               {awardsCount}
             </div>
-            <div className="mt-1 text-xs font-medium text-ink-soft">Awards &amp; Honors</div>
+            <div className="mt-2 text-xs font-semibold text-ink-soft">Awards &amp; Honors</div>
+            <div className="mt-0.5 text-[11px] text-ink-muted">Top 30 · 3rd · Best</div>
           </div>
         </button>
 
@@ -129,19 +147,20 @@ export function OverviewBento({
           href={pdfUrl}
           download="Satria_Musthofa_Azmi_Portfolio_2026.pdf"
           className={cn(
-            'group flex min-h-[132px] flex-col justify-between rounded-2xl border border-[#ea4335]/50 bg-[#c5221f] p-4 text-left text-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5',
+            'group flex min-h-[148px] flex-col justify-between rounded-2xl border border-[#ea4335]/50 bg-[#c5221f] p-4 text-left text-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5',
             FOCUS_RING
           )}
         >
           <div className="flex items-center justify-between">
-            <span className="font-mono text-xs font-medium text-white/95">16:9 Deck</span>
+            <span className="font-mono text-xs font-semibold text-white/95">16:9 Deck</span>
             <Download className="h-4 w-4 text-white" aria-hidden="true" />
           </div>
-          <div>
-            <div className="font-display text-lg leading-tight font-extrabold tracking-[-0.02em]">
-              Portfolio PDF
+          <div className="mt-2">
+            <div className="font-display text-[2.45rem] leading-[0.88] font-black tracking-[-0.045em] sm:text-[2.75rem]">
+              PDF
             </div>
-            <div className="mt-1 font-mono text-xs text-white/90">8 pages · 3.1 MB</div>
+            <div className="mt-2 text-xs font-semibold text-white">Portfolio Deck</div>
+            <div className="mt-0.5 font-mono text-[11px] text-white/90">8 pages · 3.1 MB</div>
           </div>
         </a>
       </div>

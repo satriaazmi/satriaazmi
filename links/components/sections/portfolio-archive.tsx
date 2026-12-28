@@ -98,6 +98,7 @@ export function PortfolioArchive({
   const [maxShifts, setMaxShifts] = useState({ projects: 1600, awards: 1600 });
   const [phaseProgress, setPhaseProgress] = useState(0);
   const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
+  const lastScrollProgressRef = useRef(0);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
@@ -109,30 +110,45 @@ export function PortfolioArchive({
 
   const pinnedMode = isDesktop && !reduceMotion;
 
+  const measureTracks = useCallback(() => {
+    const vp = desktopViewportRef.current;
+    if (!vp) return;
+    const vpW = vp.clientWidth;
+    const pW = projectsTrackRef.current?.scrollWidth ?? projects.length * 430 - 20;
+    const aW = awardsTrackRef.current?.scrollWidth ?? awards.length * 370 - 20;
+    setMaxShifts({
+      projects: Math.max(0, pW - vpW + 24),
+      awards: Math.max(0, aW - vpW + 24),
+    });
+  }, [projects.length, awards.length]);
+
+  const setProjectsTrackNode = useCallback(
+    (node: HTMLDivElement | null) => {
+      projectsTrackRef.current = node;
+      if (node) measureTracks();
+    },
+    [measureTracks]
+  );
+
+  const setAwardsTrackNode = useCallback(
+    (node: HTMLDivElement | null) => {
+      awardsTrackRef.current = node;
+      if (node) measureTracks();
+    },
+    [measureTracks]
+  );
+
   useLayoutEffect(() => {
     if (!pinnedMode) return;
-    const measure = () => {
-      const vp = desktopViewportRef.current;
-      if (!vp) return;
-      const vpW = vp.clientWidth;
-      const pW = projectsTrackRef.current?.scrollWidth ?? 0;
-      const aW = awardsTrackRef.current?.scrollWidth ?? 0;
-      setMaxShifts((prev) => ({
-        projects: pW > 0 ? Math.max(0, pW - vpW + 24) : prev.projects,
-        awards: aW > 0 ? Math.max(0, aW - vpW + 24) : prev.awards,
-      }));
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
+    measureTracks();
+    const ro = new ResizeObserver(measureTracks);
     if (desktopViewportRef.current) ro.observe(desktopViewportRef.current);
-    if (projectsTrackRef.current) ro.observe(projectsTrackRef.current);
-    if (awardsTrackRef.current) ro.observe(awardsTrackRef.current);
-    window.addEventListener('resize', measure);
+    window.addEventListener('resize', measureTracks);
     return () => {
       ro.disconnect();
-      window.removeEventListener('resize', measure);
+      window.removeEventListener('resize', measureTracks);
     };
-  }, [pinnedMode, activeTab]);
+  }, [pinnedMode, activeTab, measureTracks]);
 
   const { scrollYProgress } = useScroll({
     target: runwayRef,
@@ -141,21 +157,26 @@ export function PortfolioArchive({
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     if (!pinnedMode) return;
-    const nextTab: 'projects' | 'awards' = latest >= 0.56 ? 'awards' : 'projects';
+    if (Math.abs(latest - lastScrollProgressRef.current) > 0.002) {
+      lastScrollProgressRef.current = latest;
+      setHoveredCardId(null);
+    }
+    const nextTab: 'projects' | 'awards' = latest >= 0.55 ? 'awards' : 'projects';
     if (nextTab !== activeTab) {
       setHoveredCardId(null);
       onTabChange(nextTab);
     }
 
     if (nextTab === 'projects') {
-      setPhaseProgress(Math.min(1, Math.max(0, (latest - 0.03) / 0.5)));
+      setPhaseProgress(Math.min(1, Math.max(0, (latest - 0.04) / 0.46)));
     } else {
-      setPhaseProgress(Math.min(1, Math.max(0, (latest - 0.58) / 0.38)));
+      setPhaseProgress(Math.min(1, Math.max(0, (latest - 0.61) / 0.35)));
     }
   });
 
-  const projectsX = useTransform(scrollYProgress, [0.03, 0.53], [0, -maxShifts.projects]);
-  const awardsX = useTransform(scrollYProgress, [0.58, 0.96], [0, -maxShifts.awards]);
+  // 0.00..0.04 holds Project 01 flush at x=0; 0.55..0.61 holds Award 01 flush at x=0
+  const projectsX = useTransform(scrollYProgress, [0.04, 0.5], [0, -maxShifts.projects]);
+  const awardsX = useTransform(scrollYProgress, [0.61, 0.96], [0, -maxShifts.awards]);
 
   const jumpToPhase = useCallback(
     (tab: 'projects' | 'awards') => {
@@ -165,7 +186,7 @@ export function PortfolioArchive({
       const rect = runwayRef.current.getBoundingClientRect();
       const runwayTop = window.scrollY + rect.top;
       const scrollRange = Math.max(1, runwayRef.current.offsetHeight - window.innerHeight);
-      const targetProgress = tab === 'projects' ? 0.03 : 0.6;
+      const targetProgress = tab === 'projects' ? 0.02 : 0.58;
       window.scrollTo({
         top: Math.round(runwayTop + scrollRange * targetProgress),
         behavior: 'smooth',
@@ -497,7 +518,7 @@ export function PortfolioArchive({
         id="awards"
         className={cn(
           'pointer-events-none absolute left-0 h-px w-px',
-          pinnedMode ? 'top-[60%]' : 'top-0 scroll-mt-20'
+          pinnedMode ? 'top-[44%]' : 'top-0 scroll-mt-20'
         )}
         aria-hidden="true"
       />
@@ -604,7 +625,7 @@ export function PortfolioArchive({
               {activeTab === 'projects' ? (
                 <motion.div
                   key="desktop-projects-track"
-                  ref={projectsTrackRef}
+                  ref={setProjectsTrackNode}
                   style={{ x: projectsX }}
                   initial={{ opacity: 0, y: 14, scale: 0.985 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -617,7 +638,7 @@ export function PortfolioArchive({
               ) : (
                 <motion.div
                   key="desktop-awards-track"
-                  ref={awardsTrackRef}
+                  ref={setAwardsTrackNode}
                   style={{ x: awardsX }}
                   initial={{ opacity: 0, y: 14, scale: 0.985 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
