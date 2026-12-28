@@ -96,7 +96,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
       'Selected as 1 of 52 interns from 639 applicants.',
       'Supported large-scale operations for over 15,000 incoming students.',
     ],
-    slotFilename: 'public/moments/01-kemahasiswaan.jpg',
+    photoSrc: '/moments/01-kemahasiswaan.webp',
   },
   {
     id: 'ta-nonparametric',
@@ -113,7 +113,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
         url: 'https://github.com/satriaazmi/NonParametric-Statistics-Module',
       },
     ],
-    slotFilename: 'public/moments/06-teaching-campus.jpg',
+    photoSrc: '/moments/06-asisten-nonparametrik.webp',
   },
   {
     id: 'ta-algorithms',
@@ -130,7 +130,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
         url: 'https://github.com/satriaazmi/Algorithm-Programming-Lab',
       },
     ],
-    slotFilename: 'public/moments/06-teaching-campus.jpg',
+    photoSrc: '/moments/07-asisten-algoritma.webp',
   },
 ];
 
@@ -140,7 +140,7 @@ export const ORGANIZATIONS: OrgGroup[] = [
     name: 'BEM Universitas Diponegoro',
     place: 'Semarang',
     span: 'Sep 2024 – Present',
-    slotFilename: 'public/moments/03-bem-undip.jpg',
+    photoSrc: '/moments/03-bem-undip.webp',
     roles: [
       {
         title: 'Secretary, Kesejahteraan Mahasiswa Department',
@@ -171,7 +171,7 @@ export const ORGANIZATIONS: OrgGroup[] = [
     name: 'Statistics Center UNDIP (SC-SCSI)',
     place: 'Semarang',
     span: 'Mar 2026 – Present',
-    slotFilename: 'public/moments/04-sc-scsi.jpg',
+    photoSrc: '/moments/04-sc-scsi.webp',
     roles: [
       {
         title: 'Staff of Data Analysis',
@@ -188,7 +188,7 @@ export const ORGANIZATIONS: OrgGroup[] = [
     name: 'OSIS MAN 2 Kudus',
     place: 'Kudus',
     span: 'Oct 2021 – Sep 2023',
-    slotFilename: 'public/moments/07-osis-man2kudus.jpg',
+    photoSrc: '/moments/08-osis-man2kudus.webp',
     roles: [
       {
         title: 'General Secretary',
@@ -216,7 +216,7 @@ export const VOLUNTEER: VolunteerEntry[] = [
     start: 'May 2026',
     end: 'Aug 2026',
     featured: true,
-    slotFilename: 'public/moments/05-baktichampions.jpg',
+    photoSrc: '/moments/05-baktichampions.webp',
     summary: [
       'Led a 9-member student team on a community project for Tempe Sejahtera, a micro-business in Semarang.',
       'Ran field surveys and business diagnostics on branding, visibility, and payment systems.',
@@ -311,29 +311,28 @@ export const AWARDS: AwardEntry[] = [
     month: 'Sep',
     title: 'Best Performer, National Summit 2026 Delegate (Universitas Diponegoro)',
     issuer: 'Beasiswa BaktiBCA',
-    slotFilename: 'public/awards/baktibca-summit-2026.jpg',
+    photoSrc: '/awards/01-baktibca-summit-2026.webp',
   },
   {
     id: 'gelar-rasa-2026',
     year: '2026',
     title: '3rd Place, Dashboard Analysis (Roots to Clarity)',
     issuer: 'Gelar Rasa 2026',
-    photoSrc: '/projects/roots-to-clarity.webp',
-    slotFilename: 'public/awards/gelar-rasa-2026.jpg',
+    photoSrc: '/awards/02-gelar-rasa-2026.webp',
   },
   {
     id: 'satria-data-bdc',
     year: '2026',
     title: 'Ranked 30th nationwide, Big Data Challenge',
     issuer: 'Satria Data 2026',
-    slotFilename: 'public/awards/satria-data-bdc-2026.jpg',
+    photoSrc: '/awards/03-satria-data-bdc-2026.svg',
   },
   {
     id: 'bakti-bca',
     year: '2026',
     title: 'BaktiBCA Scholarship 2026 Awardee (BaktiChampions 2026)',
     issuer: 'BCA',
-    slotFilename: 'public/awards/baktibca-awardee-2026.jpg',
+    photoSrc: '/awards/04-baktibca-awardee-2026.webp',
   },
   {
     id: 'best-young-staff',
@@ -341,7 +340,7 @@ export const AWARDS: AwardEntry[] = [
     month: 'Dec',
     title: 'Best Young Staff 2025, Secretariat Bureau',
     issuer: 'BEM Universitas Diponegoro',
-    slotFilename: 'public/awards/bem-best-young-staff-2025.jpg',
+    photoSrc: '/awards/05-bem-best-young-staff-2025.webp',
   },
   {
     id: 'best-intern',
@@ -349,7 +348,7 @@ export const AWARDS: AwardEntry[] = [
     month: 'Dec',
     title: 'Best Participant, Internship Program in Secretariat Bureau',
     issuer: 'BEM Universitas Diponegoro',
-    slotFilename: 'public/awards/bem-best-intern-2024.jpg',
+    photoSrc: '/awards/06-bem-best-intern-2024.webp',
   },
   {
     id: 'best-student',
@@ -357,7 +356,7 @@ export const AWARDS: AwardEntry[] = [
     month: 'May',
     title: '2nd Best Student, Science Program',
     issuer: 'MAN 2 Kudus',
-    slotFilename: 'public/awards/man2kudus-2nd-best-2024.jpg',
+    photoSrc: '/awards/07-man2kudus-2nd-best-2024.webp',
   },
   {
     id: 'osnk-2023',
@@ -365,7 +364,7 @@ export const AWARDS: AwardEntry[] = [
     month: 'Jun',
     title: '2nd Place, OSN-K Informatics, Kudus Region',
     issuer: 'Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi',
-    slotFilename: 'public/awards/osnk-2023.jpg',
+    photoSrc: '/awards/08-osnk-2023.webp',
   },
   {
     id: 'osnk-2022',
@@ -373,7 +372,7 @@ export const AWARDS: AwardEntry[] = [
     month: 'Jun',
     title: '2nd Place, OSN-K Informatics, Kudus Region',
     issuer: 'Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi',
-    slotFilename: 'public/awards/osnk-2022.jpg',
+    photoSrc: '/awards/09-osnk-2022.webp',
   },
 ];
 
@@ -386,7 +385,7 @@ export const EDUCATION: EducationEntry[] = [
     end: 'Aug 2028',
     score: { value: '3.98', scale: '/ 4.00', label: 'GPA, 88 credits' },
     notes: ['BaktiBCA Scholarship 2026 recipient (BaktiChampions 2026).'],
-    slotFilename: 'public/moments/08-undip-campus.jpg',
+    photoSrc: '/moments/09-undip-campus.webp',
   },
   {
     id: 'man2kudus',
@@ -396,7 +395,7 @@ export const EDUCATION: EducationEntry[] = [
     end: 'Jun 2024',
     score: { value: '92.81', scale: '/ 100', label: 'Final grade' },
     notes: ['2nd Best Student, Science Program.'],
-    slotFilename: 'public/moments/09-man2kudus.jpg',
+    photoSrc: '/moments/10-man2kudus.webp',
   },
 ];
 

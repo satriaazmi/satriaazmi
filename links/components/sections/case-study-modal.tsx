@@ -100,9 +100,10 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
                 <div className="overflow-hidden rounded-2xl border border-[#dce3ee] bg-[#f1f4f9] p-2">
                   <Image
                     src={project.screenshot}
-                    alt={`${project.title} dashboard interface`}
+                    alt={`${project.title} visual showcase`}
                     width={1200}
                     height={750}
+                    unoptimized={project.screenshot.endsWith('.svg')}
                     className="block h-auto w-full rounded-xl border border-[#111318]/10"
                   />
                 </div>

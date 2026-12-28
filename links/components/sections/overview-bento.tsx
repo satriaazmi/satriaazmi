@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import Image from 'next/image';
 import {
   motion,
@@ -38,6 +38,7 @@ export function OverviewBento({
   onJumpToSection,
 }: OverviewBentoProps) {
   const runwayRef = useRef<HTMLDivElement | null>(null);
+  const [hoveredDossier, setHoveredDossier] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
 
   const { scrollYProgress } = useScroll({
@@ -344,8 +345,8 @@ export function OverviewBento({
         <motion.div
           initial={reduceMotion ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.6, ease: FLUID_EASE }}
+          viewport={{ once: false, amount: 0.3 }}
+          transition={{ duration: 0.55, ease: FLUID_EASE }}
           className="mb-7 flex items-baseline justify-between gap-4"
         >
           <h3 className="font-display text-xl font-bold tracking-[-0.02em] text-ink">
@@ -361,12 +362,17 @@ export function OverviewBento({
           <motion.button
             type="button"
             onClick={() => onJumpToArchive('projects')}
-            initial={reduceMotion ? false : { opacity: 0, y: 36, scale: 0.96 }}
+            onMouseEnter={() => setHoveredDossier('d1')}
+            onMouseLeave={() => setHoveredDossier((c) => (c === 'd1' ? null : c))}
+            onFocus={() => setHoveredDossier('d1')}
+            onBlur={() => setHoveredDossier((c) => (c === 'd1' ? null : c))}
+            initial={reduceMotion ? false : { opacity: 0, y: 30, scale: 0.96 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65, delay: 0.04, ease: FLUID_EASE }}
+            viewport={{ once: false, amount: 0.18 }}
+            transition={{ duration: 0.55, delay: 0.04, ease: FLUID_EASE }}
             className={cn(
-              'dossier-folder group relative flex h-[238px] flex-col justify-end overflow-visible rounded-2xl border border-line-strong bg-[#101622] p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#8ab4f8]/65',
+              'dossier-folder group relative flex h-[238px] flex-col justify-end overflow-visible rounded-2xl border border-line-strong bg-[#101622] p-5 text-left transition-all duration-300 hover:z-10 hover:-translate-y-1 hover:border-[#8ab4f8]/65',
+              hoveredDossier && hoveredDossier !== 'd1' && 'scale-[0.98] opacity-55 blur-[1.5px]',
               FOCUS_RING
             )}
           >
@@ -427,12 +433,17 @@ export function OverviewBento({
           <motion.button
             type="button"
             onClick={() => onJumpToSection('experience')}
-            initial={reduceMotion ? false : { opacity: 0, y: 36, scale: 0.96 }}
+            onMouseEnter={() => setHoveredDossier('d2')}
+            onMouseLeave={() => setHoveredDossier((c) => (c === 'd2' ? null : c))}
+            onFocus={() => setHoveredDossier('d2')}
+            onBlur={() => setHoveredDossier((c) => (c === 'd2' ? null : c))}
+            initial={reduceMotion ? false : { opacity: 0, y: 30, scale: 0.96 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65, delay: 0.12, ease: FLUID_EASE }}
+            viewport={{ once: false, amount: 0.18 }}
+            transition={{ duration: 0.55, delay: 0.1, ease: FLUID_EASE }}
             className={cn(
-              'dossier-folder group relative flex h-[238px] flex-col justify-end overflow-visible rounded-2xl border border-line-strong bg-[#101622] p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#8ab4f8]/65',
+              'dossier-folder group relative flex h-[238px] flex-col justify-end overflow-visible rounded-2xl border border-line-strong bg-[#101622] p-5 text-left transition-all duration-300 hover:z-10 hover:-translate-y-1 hover:border-[#8ab4f8]/65',
+              hoveredDossier && hoveredDossier !== 'd2' && 'scale-[0.98] opacity-55 blur-[1.5px]',
               FOCUS_RING
             )}
           >
@@ -447,27 +458,32 @@ export function OverviewBento({
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-5 top-5 h-[112px]"
             >
-              <div className="absolute inset-x-5 top-2 h-24 rounded-lg border border-white/15 bg-[#f1f4f9] p-3 text-[#111318] shadow-lg transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-4 group-hover:-translate-y-5 group-hover:-rotate-5">
-                <div className="font-mono text-[11px] font-semibold text-[#1967d2]">BEM UNDIP</div>
-                <div className="mt-1 text-xs font-bold">Secretary · Kesma</div>
-                <div className="mt-0.5 text-[11px] text-[#525866]">50,000+ students</div>
+              <div className="absolute inset-x-5 top-2 h-24 overflow-hidden rounded-lg border border-white/15 bg-[#0f1625] shadow-lg transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-4 group-hover:-translate-y-5 group-hover:-rotate-5">
+                <Image
+                  src="/moments/03-bem-undip.webp"
+                  alt=""
+                  width={480}
+                  height={360}
+                  className="h-full w-full object-cover"
+                />
               </div>
-              <div className="absolute inset-x-5 top-2 h-24 rounded-lg border border-white/15 bg-[#e8f0fe] p-3 text-[#111318] shadow-lg transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-4 group-hover:-translate-y-5 group-hover:rotate-5">
-                <div className="font-mono text-[11px] font-semibold text-[#b3261e]">TEACHING</div>
-                <div className="mt-1 text-xs font-bold">Assistant Lecturer</div>
-                <div className="mt-0.5 text-[11px] text-[#525866]">90+ students · 2 labs</div>
+              <div className="absolute inset-x-5 top-2 h-24 overflow-hidden rounded-lg border border-white/15 bg-[#0f1625] shadow-lg transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-4 group-hover:-translate-y-5 group-hover:rotate-5">
+                <Image
+                  src="/moments/04-sc-scsi.webp"
+                  alt=""
+                  width={480}
+                  height={360}
+                  className="h-full w-full object-cover"
+                />
               </div>
-              <div className="absolute inset-x-2 top-0 h-24 rounded-lg border border-white/25 bg-white p-3.5 text-[#111318] shadow-xl transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-7 group-hover:scale-[1.04]">
-                <div className="flex items-center justify-between font-mono text-[11px] font-semibold text-[#1967d2]">
-                  <span>SC-SCSI UNDIP</span>
-                  <span>2026</span>
-                </div>
-                <div className="mt-1 font-display text-sm font-extrabold">
-                  8 Client Data Projects
-                </div>
-                <div className="mt-0.5 text-[11px] text-[#525866]">
-                  Panel data, SEM-PLS, MRA, path analysis
-                </div>
+              <div className="absolute inset-x-2 top-0 h-24 overflow-hidden rounded-lg border border-white/25 bg-[#0f1625] shadow-xl transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-7 group-hover:scale-[1.04]">
+                <Image
+                  src="/moments/01-kemahasiswaan.webp"
+                  alt=""
+                  width={480}
+                  height={360}
+                  className="h-full w-full object-cover"
+                />
               </div>
             </div>
 
@@ -488,12 +504,17 @@ export function OverviewBento({
           <motion.button
             type="button"
             onClick={() => onJumpToArchive('awards')}
-            initial={reduceMotion ? false : { opacity: 0, y: 36, scale: 0.96 }}
+            onMouseEnter={() => setHoveredDossier('d3')}
+            onMouseLeave={() => setHoveredDossier((c) => (c === 'd3' ? null : c))}
+            onFocus={() => setHoveredDossier('d3')}
+            onBlur={() => setHoveredDossier((c) => (c === 'd3' ? null : c))}
+            initial={reduceMotion ? false : { opacity: 0, y: 30, scale: 0.96 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65, delay: 0.2, ease: FLUID_EASE }}
+            viewport={{ once: false, amount: 0.18 }}
+            transition={{ duration: 0.55, delay: 0.16, ease: FLUID_EASE }}
             className={cn(
-              'dossier-folder group relative flex h-[238px] flex-col justify-end overflow-visible rounded-2xl border border-line-strong bg-[#101622] p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#f28b82]/65',
+              'dossier-folder group relative flex h-[238px] flex-col justify-end overflow-visible rounded-2xl border border-line-strong bg-[#101622] p-5 text-left transition-all duration-300 hover:z-10 hover:-translate-y-1 hover:border-[#f28b82]/65',
+              hoveredDossier && hoveredDossier !== 'd3' && 'scale-[0.98] opacity-55 blur-[1.5px]',
               FOCUS_RING
             )}
           >
@@ -508,31 +529,33 @@ export function OverviewBento({
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-5 top-5 h-[112px]"
             >
-              <div className="absolute inset-x-5 top-2 h-24 overflow-hidden rounded-lg border border-white/15 bg-white shadow-lg transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-4 group-hover:-translate-y-5 group-hover:-rotate-5">
+              <div className="absolute inset-x-5 top-2 h-24 overflow-hidden rounded-lg border border-white/15 bg-[#0f1625] shadow-lg transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-4 group-hover:-translate-y-5 group-hover:-rotate-5">
                 <Image
-                  src="/projects/roots-to-clarity.webp"
+                  src="/awards/02-gelar-rasa-2026.webp"
                   alt=""
                   width={480}
                   height={300}
-                  className="h-full w-full object-cover object-top"
+                  className="h-full w-full object-cover"
                 />
               </div>
-              <div className="absolute inset-x-5 top-2 h-24 rounded-lg border border-white/15 bg-[#fce8e6] p-3 text-[#111318] shadow-lg transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-4 group-hover:-translate-y-5 group-hover:rotate-5">
-                <div className="font-mono text-[11px] font-semibold text-[#b3261e]">SATRIA DATA</div>
-                <div className="mt-1 text-xs font-bold">Ranked 30th Nationwide</div>
-                <div className="mt-0.5 text-[11px] text-[#525866]">Big Data Challenge 2026</div>
+              <div className="absolute inset-x-5 top-2 h-24 overflow-hidden rounded-lg border border-white/15 bg-[#0f1625] shadow-lg transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-4 group-hover:-translate-y-5 group-hover:rotate-5">
+                <Image
+                  src="/awards/03-satria-data-bdc-2026.svg"
+                  alt=""
+                  width={480}
+                  height={300}
+                  unoptimized
+                  className="h-full w-full object-cover"
+                />
               </div>
-              <div className="absolute inset-x-2 top-0 h-24 rounded-lg border border-white/25 bg-white p-3.5 text-[#111318] shadow-xl transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-7 group-hover:scale-[1.04]">
-                <div className="flex items-center justify-between font-mono text-[11px] font-semibold text-[#b3261e]">
-                  <span>BAKTICHAMPIONS</span>
-                  <span>2026</span>
-                </div>
-                <div className="mt-1 font-display text-sm font-extrabold">
-                  National Summit Best Performer
-                </div>
-                <div className="mt-0.5 text-[11px] text-[#525866]">
-                  Beasiswa BaktiBCA · Undip Delegate
-                </div>
+              <div className="absolute inset-x-2 top-0 h-24 overflow-hidden rounded-lg border border-white/25 bg-[#0f1625] shadow-xl transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-7 group-hover:scale-[1.04]">
+                <Image
+                  src="/awards/01-baktibca-summit-2026.webp"
+                  alt=""
+                  width={480}
+                  height={300}
+                  className="h-full w-full object-cover"
+                />
               </div>
             </div>
 

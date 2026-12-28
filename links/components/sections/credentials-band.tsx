@@ -53,8 +53,9 @@ function DarkPhotoFrame({
         <Image
           src={photoSrc}
           alt={label}
-          width={640}
-          height={420}
+          width={960}
+          height={720}
+          sizes="(min-width: 1024px) 340px, 90vw"
           className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
         />
       ) : (
@@ -109,8 +110,8 @@ export function CredentialsBand({
           <motion.header
             initial={reduceMotion ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.55, ease: FLUID_EASE }}
+            viewport={{ once: false, amount: 0.35 }}
+            transition={{ duration: 0.5, ease: FLUID_EASE }}
             className="mb-6 flex items-baseline justify-between border-b border-line-strong pb-3"
           >
             <h2
@@ -126,19 +127,19 @@ export function CredentialsBand({
             {education.map((entry, idx) => (
               <motion.li
                 key={entry.id}
-                initial={reduceMotion ? false : { opacity: 0, y: 28, scale: 0.98 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.6, delay: idx * 0.08, ease: FLUID_EASE }}
+                viewport={{ once: false, amount: 0.2 }}
+                transition={{ duration: 0.55, delay: idx * 0.06, ease: FLUID_EASE }}
                 className="group overflow-hidden rounded-2xl border border-line bg-[#0e131e]/95 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong sm:p-5"
               >
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-[120px_1fr] sm:items-stretch">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-[136px_1fr] sm:items-start">
                   <DarkPhotoFrame
                     photoSrc={entry.photoSrc}
                     slotFilename={entry.slotFilename}
                     label={entry.school}
                     tone={idx === 0 ? 'blue' : 'red'}
-                    className="h-28 w-full sm:h-auto sm:min-h-[118px]"
+                    className="aspect-[4/3] w-full"
                   />
 
                   <div className="min-w-0">
@@ -188,8 +189,8 @@ export function CredentialsBand({
           <motion.header
             initial={reduceMotion ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.55, ease: FLUID_EASE }}
+            viewport={{ once: false, amount: 0.35 }}
+            transition={{ duration: 0.5, ease: FLUID_EASE }}
             className="mb-6 flex items-baseline justify-between border-b border-line-strong pb-3"
           >
             <h2
@@ -205,19 +206,19 @@ export function CredentialsBand({
             {experience.map((entry, idx) => (
               <motion.li
                 key={entry.id}
-                initial={reduceMotion ? false : { opacity: 0, y: 28, scale: 0.98 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.6, delay: idx * 0.08, ease: FLUID_EASE }}
+                viewport={{ once: false, amount: 0.2 }}
+                transition={{ duration: 0.55, delay: idx * 0.06, ease: FLUID_EASE }}
                 className="group overflow-hidden rounded-2xl border border-line bg-[#0e131e]/95 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong sm:p-5"
               >
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-[132px_1fr] sm:items-stretch">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-[144px_1fr] sm:items-start">
                   <DarkPhotoFrame
                     photoSrc={entry.photoSrc}
                     slotFilename={entry.slotFilename}
                     label={entry.role.split(',')[0]}
                     tone={idx === 0 ? 'blue' : 'red'}
-                    className="h-28 w-full sm:h-auto sm:min-h-[112px]"
+                    className="aspect-[4/3] w-full"
                   />
 
                   <div className="min-w-0">
@@ -272,10 +273,10 @@ export function CredentialsBand({
       <motion.section
         id="organizations"
         aria-labelledby="orgs-volunteer-heading"
-        initial={reduceMotion ? false : { opacity: 0, y: 32 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 26 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.65, ease: FLUID_EASE }}
+        viewport={{ once: false, amount: 0.14 }}
+        transition={{ duration: 0.55, ease: FLUID_EASE }}
         className="scroll-mt-24 rounded-3xl border border-line-strong bg-[#0c1019]/95 p-5 sm:p-8"
       >
         <span id="volunteer" className="scroll-mt-24" aria-hidden="true" />
@@ -355,7 +356,7 @@ export function CredentialsBand({
                     slotFilename={group.slotFilename}
                     label={group.name}
                     tone={idx === 1 ? 'red' : 'blue'}
-                    className="mb-4 h-36 w-full"
+                    className="mb-4 aspect-[4/3] w-full"
                   />
 
                   <div className="mb-3 border-b border-line pb-3">
@@ -397,7 +398,7 @@ export function CredentialsBand({
                     slotFilename={featuredVolunteer.slotFilename}
                     label="BaktiChampions Movement"
                     tone="red"
-                    className="h-44 w-full"
+                    className="aspect-[4/3] w-full"
                   />
 
                   <div>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="Satria Data 2026 Big Data Challenge Top 30 Nationwide">
+  <defs>
+    <linearGradient id="bg-bdc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a101d"/>
+      <stop offset="60%" stop-color="#0e182c"/>
+      <stop offset="100%" stop-color="#19101a"/>
+    </linearGradient>
+    <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4285f4"/>
+      <stop offset="100%" stop-color="#ea4335"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="600" fill="url(#bg-bdc)"/>
+
+  <!-- Subtle architectural radial arcs -->
+  <circle cx="715" cy="300" r="245" fill="none" stroke="#8ab4f8" stroke-opacity="0.14" stroke-width="1.5"/>
+  <circle cx="715" cy="300" r="192" fill="none" stroke="#f28b82" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="6 8"/>
+  <circle cx="715" cy="300" r="142" fill="#101a2e" stroke="url(#ring-grad)" stroke-width="4"/>
+
+  <!-- Big Rank Emblem -->
+  <text x="715" y="254" text-anchor="middle" fill="#8ab4f8" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" letter-spacing="5">TOP</text>
+  <text x="715" y="346" text-anchor="middle" fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-size="112" font-weight="900" letter-spacing="-4">30</text>
+  <text x="715" y="384" text-anchor="middle" fill="#f28b82" font-family="Figtree, system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="3">NATIONWIDE</text>
+
+  <!-- Left editorial dossier typography -->
+  <rect x="64" y="72" width="212" height="36" rx="18" fill="#1a73e8" fill-opacity="0.22" stroke="#8ab4f8" stroke-opacity="0.45"/>
+  <text x="170" y="96" text-anchor="middle" fill="#8ab4f8" font-family="Figtree, system-ui, sans-serif" font-size="16" font-weight="700" letter-spacing="2">SATRIA DATA 2026</text>
+
+  <text x="64" y="190" fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-size="54" font-weight="900" letter-spacing="-2">Big Data</text>
+  <text x="64" y="252" fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-size="54" font-weight="900" letter-spacing="-2">Challenge</text>
+
+  <rect x="64" y="280" width="84" height="5" rx="2.5" fill="#d93025"/>
+
+  <text x="64" y="330" fill="#cbd5e1" font-family="Figtree, system-ui, sans-serif" font-size="21" font-weight="500">Multi-Class Solid Waste Vision Pipeline</text>
+  <text x="64" y="362" fill="#94a3b8" font-family="Figtree, system-ui, sans-serif" font-size="18" font-weight="400">SigLIP2 + ConvNeXt Ensemble · Cleanlab OOF Audit · TTA</text>
+
+  <!-- Bottom Verified Metric Tiles -->
+  <rect x="64" y="422" width="194" height="106" rx="16" fill="#111a2d" stroke="#8ab4f8" stroke-opacity="0.32"/>
+  <text x="86" y="454" fill="#94a3b8" font-family="Figtree, system-ui, sans-serif" font-size="14" font-weight="600" letter-spacing="1">MACRO-F1</text>
+  <text x="86" y="502" fill="#8ab4f8" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="900">99.51%</text>
+
+  <rect x="276" y="422" width="194" height="106" rx="16" fill="#1b121b" stroke="#f28b82" stroke-opacity="0.35"/>
+  <text x="298" y="454" fill="#94a3b8" font-family="Figtree, system-ui, sans-serif" font-size="14" font-weight="600" letter-spacing="1">DATASET</text>
+  <text x="298" y="502" fill="#f28b82" font-family="Inter, system-ui, sans-serif" font-size="36" font-weight="900">26,500+</text>
+</svg>

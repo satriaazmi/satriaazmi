@@ -38,7 +38,7 @@ import {
 import { MOMENTS, TECH_TOKENS } from '@/lib/moments-data';
 
 const NAV_ITEMS: NavItem[] = [
-  { id: 'projects', label: 'Projects', show: PROJECTS.length > 0 },
+  { id: 'education', label: 'Education', show: EDUCATION.length > 0 },
   { id: 'experience', label: 'Experience', show: EXPERIENCE.length > 0 },
   {
     id: 'organizations',
@@ -46,8 +46,8 @@ const NAV_ITEMS: NavItem[] = [
     show: ORGANIZATIONS.some((g) => g.roles.length > 0),
   },
   { id: 'volunteer', label: 'Volunteer', show: VOLUNTEER.length > 0 },
+  { id: 'projects', label: 'Projects', show: PROJECTS.length > 0 },
   { id: 'awards', label: 'Awards', show: AWARDS.length > 0 },
-  { id: 'education', label: 'Education', show: EDUCATION.length > 0 },
   {
     id: 'skills',
     label: 'Skills',
@@ -243,14 +243,14 @@ export function PortfolioPage() {
             brand={{ name: "'AZMI", href: '#top' }}
             navLinks={{
               left: [
-                { label: 'Projects', href: '#projects' },
+                { label: 'Education', href: '#education' },
                 { label: 'Experience', href: '#experience' },
                 { label: 'Organizations', href: '#organizations' },
                 { label: 'Volunteer', href: '#volunteer' },
               ],
               right: [
+                { label: 'Projects', href: '#projects' },
                 { label: 'Awards', href: '#awards' },
-                { label: 'Education', href: '#education' },
                 { label: 'Skills', href: '#skills' },
               ],
             }}

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="BDC-2026 Waste Classification ML Pipeline Architecture">
+  <defs>
+    <linearGradient id="bg-ml1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="100%" stop-color="#11192b"/>
+    </linearGradient>
+    <linearGradient id="bar-blue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1a73e8"/>
+      <stop offset="100%" stop-color="#8ab4f8"/>
+    </linearGradient>
+    <linearGradient id="bar-red" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d93025"/>
+      <stop offset="100%" stop-color="#f28b82"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="600" fill="url(#bg-ml1)"/>
+
+  <!-- Window header bar -->
+  <rect x="36" y="30" width="888" height="540" rx="22" fill="#0d1320" stroke="#243149" stroke-width="1.5"/>
+  <circle cx="68" cy="60" r="6" fill="#ea4335"/>
+  <circle cx="90" cy="60" r="6" fill="#4285f4"/>
+  <circle cx="112" cy="60" r="6" fill="#475569"/>
+  <text x="142" y="65" fill="#94a3b8" font-family="Figtree, system-ui, sans-serif" font-size="14" font-weight="600">BDC-2026 · COMPUTER VISION ENSEMBLE PIPELINE</text>
+  <rect x="758" y="45" width="140" height="30" rx="15" fill="#1a73e8" fill-opacity="0.22" stroke="#8ab4f8" stroke-opacity="0.45"/>
+  <text x="828" y="65" text-anchor="middle" fill="#8ab4f8" font-family="Figtree, system-ui, sans-serif" font-size="13" font-weight="700">99.51% MACRO-F1</text>
+  <line x1="36" y1="90" x2="924" y2="90" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Pipeline Flow Nodes -->
+  <!-- Node 1 -->
+  <rect x="64" y="128" width="184" height="148" rx="16" fill="#121b2e" stroke="#334155"/>
+  <text x="84" y="158" fill="#8ab4f8" font-family="Figtree, system-ui, sans-serif" font-size="13" font-weight="700">01 · INPUT DATA</text>
+  <text x="84" y="206" fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-size="34" font-weight="900">26,500+</text>
+  <text x="84" y="234" fill="#cbd5e1" font-family="Figtree, system-ui, sans-serif" font-size="14">Multi-class waste images</text>
+  <text x="84" y="256" fill="#94a3b8" font-family="Figtree, system-ui, sans-serif" font-size="13">Stratified 5-Fold CV</text>
+
+  <!-- Arrow 1->2 -->
+  <path d="M248 202 L278 202" stroke="#8ab4f8" stroke-width="2.5"/>
+  <polygon points="276,196 288,202 276,208" fill="#8ab4f8"/>
+
+  <!-- Node 2 -->
+  <rect x="290" y="128" width="190" height="148" rx="16" fill="#1d131a" stroke="#f28b82" stroke-opacity="0.45"/>
+  <text x="310" y="158" fill="#f28b82" font-family="Figtree, system-ui, sans-serif" font-size="13" font-weight="700">02 · NOISE AUDIT</text>
+  <text x="310" y="198" fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="800">Cleanlab OOF</text>
+  <text x="310" y="226" fill="#cbd5e1" font-family="Figtree, system-ui, sans-serif" font-size="14">Out-of-fold mislabel</text>
+  <text x="310" y="248" fill="#cbd5e1" font-family="Figtree, system-ui, sans-serif" font-size="14">pruning &amp; re-weighting</text>
+
+  <!-- Arrow 2->3 -->
+  <path d="M480 202 L510 202" stroke="#f28b82" stroke-width="2.5"/>
+  <polygon points="508,196 520,202 508,208" fill="#f28b82"/>
+
+  <!-- Node 3 -->
+  <rect x="522" y="128" width="200" height="148" rx="16" fill="#111d36" stroke="#8ab4f8" stroke-opacity="0.5"/>
+  <text x="542" y="158" fill="#8ab4f8" font-family="Figtree, system-ui, sans-serif" font-size="13" font-weight="700">03 · BACKBONES</text>
+  <rect x="542" y="176" width="160" height="36" rx="8" fill="#1a73e8"/>
+  <text x="622" y="199" text-anchor="middle" fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="800">SigLIP2 ViT</text>
+  <rect x="542" y="222" width="160" height="36" rx="8" fill="#1e293b" stroke="#8ab4f8" stroke-opacity="0.4"/>
+  <text x="622" y="245" text-anchor="middle" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="800">ConvNeXt</text>
+
+  <!-- Arrow 3->4 -->
+  <path d="M722 202 L750 202" stroke="#8ab4f8" stroke-width="2.5"/>
+  <polygon points="748,196 760,202 748,208" fill="#8ab4f8"/>
+
+  <!-- Node 4 -->
+  <rect x="762" y="128" width="134" height="148" rx="16" fill="#121b2e" stroke="#334155"/>
+  <text x="780" y="158" fill="#f28b82" font-family="Figtree, system-ui, sans-serif" font-size="13" font-weight="700">04 · INFER</text>
+  <text x="780" y="198" fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="800">TTA + Calib</text>
+  <text x="780" y="226" fill="#cbd5e1" font-family="Figtree, system-ui, sans-serif" font-size="13">Logit temp</text>
+  <text x="780" y="246" fill="#cbd5e1" font-family="Figtree, system-ui, sans-serif" font-size="13">scaling</text>
+
+  <!-- Bottom Analytical Evaluation Panel -->
+  <rect x="64" y="310" width="832" height="226" rx="18" fill="#101829" stroke="#1e293b"/>
+  <text x="90" y="346" fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-size="19" font-weight="800">Validation Progression &amp; Ensemble Gain</text>
+  <text x="870" y="346" text-anchor="end" fill="#8ab4f8" font-family="Figtree, system-ui, sans-serif" font-size="14" font-weight="600">Satria Data BDC · Top 30 Nationwide</text>
+
+  <!-- Bar 1 -->
+  <text x="90" y="392" fill="#cbd5e1" font-family="Figtree, system-ui, sans-serif" font-size="14" font-weight="600">Baseline Vision Model</text>
+  <rect x="296" y="378" width="490" height="18" rx="9" fill="#1e293b"/>
+  <rect x="296" y="378" width="405" height="18" rx="9" fill="#475569"/>
+  <text x="870" y="393" text-anchor="end" fill="#94a3b8" font-family="Figtree, system-ui, sans-serif" font-size="14" font-weight="700">94.8%</text>
+
+  <!-- Bar 2 -->
+  <text x="90" y="438" fill="#cbd5e1" font-family="Figtree, system-ui, sans-serif" font-size="14" font-weight="600">+ Cleanlab OOF Audit</text>
+  <rect x="296" y="424" width="490" height="18" rx="9" fill="#1e293b"/>
+  <rect x="296" y="424" width="452" height="18" rx="9" fill="url(#bar-red)"/>
+  <text x="870" y="439" text-anchor="end" fill="#f28b82" font-family="Figtree, system-ui, sans-serif" font-size="14" font-weight="700">97.6%</text>
+
+  <!-- Bar 3 -->
+  <text x="90" y="484" fill="#ffffff" font-family="Figtree, system-ui, sans-serif" font-size="15" font-weight="700">SigLIP2 + ConvNeXt + TTA</text>
+  <rect x="296" y="470" width="490" height="20" rx="10" fill="#1e293b"/>
+  <rect x="296" y="470" width="484" height="20" rx="10" fill="url(#bar-blue)"/>
+  <text x="870" y="486" text-anchor="end" fill="#8ab4f8" font-family="Inter, system-ui, sans-serif" font-size="17" font-weight="900">99.51%</text>
+</svg>

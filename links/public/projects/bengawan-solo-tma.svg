@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="Bengawan Solo TMA Forecasting Spatio-Temporal Hydro-Informatics">
+  <defs>
+    <linearGradient id="bg-tma" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#09111f"/>
+      <stop offset="100%" stop-color="#111a2c"/>
+    </linearGradient>
+    <linearGradient id="area-blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a73e8" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#1a73e8" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="600" fill="url(#bg-tma)"/>
+  <rect x="36" y="30" width="888" height="540" rx="22" fill="#0d1422" stroke="#24324c" stroke-width="1.5"/>
+
+  <!-- Top Bar -->
+  <circle cx="68" cy="60" r="6" fill="#ea4335"/>
+  <circle cx="90" cy="60" r="6" fill="#4285f4"/>
+  <circle cx="112" cy="60" r="6" fill="#475569"/>
+  <text x="142" y="65" fill="#94a3b8" font-family="Figtree, system-ui, sans-serif" font-size="14" font-weight="600">BENGAWAN SOLO BASIN · SPATIO-TEMPORAL TMA FORECASTING</text>
+  <rect x="748" y="45" width="150" height="30" rx="15" fill="#d93025" fill-opacity="0.22" stroke="#f28b82" stroke-opacity="0.45"/>
+  <text x="823" y="65" text-anchor="middle" fill="#f28b82" font-family="Figtree, system-ui, sans-serif" font-size="13" font-weight="700">242-DAY HORIZON</text>
+  <line x1="36" y1="90" x2="924" y2="90" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- KPI Summary Strip -->
+  <rect x="64" y="114" width="260" height="86" rx="14" fill="#121c30" stroke="#8ab4f8" stroke-opacity="0.3"/>
+  <text x="86" y="142" fill="#94a3b8" font-family="Figtree, system-ui, sans-serif" font-size="13" font-weight="600">MONITORING NETWORK</text>
+  <text x="86" y="182" fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-size="30" font-weight="900">30 Stations</text>
+
+  <rect x="350" y="114" width="260" height="86" rx="14" fill="#121c30" stroke="#f28b82" stroke-opacity="0.3"/>
+  <text x="372" y="142" fill="#94a3b8" font-family="Figtree, system-ui, sans-serif" font-size="13" font-weight="600">PHYSICAL TRANSFORM</text>
+  <text x="372" y="182" fill="#f28b82" font-family="Inter, system-ui, sans-serif" font-size="26" font-weight="800">Manning Log-Stage</text>
+
+  <rect x="636" y="114" width="260" height="86" rx="14" fill="#121c30" stroke="#8ab4f8" stroke-opacity="0.3"/>
+  <text x="658" y="142" fill="#94a3b8" font-family="Figtree, system-ui, sans-serif" font-size="13" font-weight="600">MODEL ENSEMBLE</text>
+  <text x="658" y="182" fill="#8ab4f8" font-family="Inter, system-ui, sans-serif" font-size="25" font-weight="800">LightGBM + CatBoost</text>
+
+  <!-- Main Hydrograph Chart Box -->
+  <rect x="64" y="222" width="832" height="318" rx="18" fill="#0a101b" stroke="#1e293b"/>
+  <text x="90" y="256" fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="800">Multi-Station Water Level Forecast (TMA) &amp; Spatial Kriging</text>
+
+  <!-- Legend -->
+  <circle cx="628" cy="250" r="5" fill="#8ab4f8"/>
+  <text x="640" y="255" fill="#cbd5e1" font-family="Figtree, system-ui, sans-serif" font-size="13">Observed TMA</text>
+  <circle cx="752" cy="250" r="5" fill="#ea4335"/>
+  <text x="764" y="255" fill="#f28b82" font-family="Figtree, system-ui, sans-serif" font-size="13">242-Day Forecast</text>
+
+  <!-- Horizontal reference gridlines -->
+  <line x1="90" y1="304" x2="870" y2="304" stroke="#1e293b" stroke-dasharray="4 6"/>
+  <line x1="90" y1="364" x2="870" y2="364" stroke="#1e293b" stroke-dasharray="4 6"/>
+  <line x1="90" y1="424" x2="870" y2="424" stroke="#1e293b" stroke-dasharray="4 6"/>
+  <line x1="90" y1="484" x2="870" y2="484" stroke="#1e293b"/>
+
+  <!-- Split Forecast Vertical Boundary -->
+  <line x1="528" y1="280" x2="528" y2="490" stroke="#f28b82" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <text x="538" y="298" fill="#f28b82" font-family="Figtree, system-ui, sans-serif" font-size="12" font-weight="700">FORECAST START</text>
+
+  <!-- Area fill under historical curve -->
+  <path d="M90 432 C150 410, 195 330, 250 352 C305 374, 345 438, 405 398 C455 365, 492 318, 528 344 L528 484 L90 484 Z" fill="url(#area-blue)"/>
+
+  <!-- Historical curve -->
+  <path d="M90 432 C150 410, 195 330, 250 352 C305 374, 345 438, 405 398 C455 365, 492 318, 528 344" fill="none" stroke="#8ab4f8" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Forecast confidence band -->
+  <path d="M528 344 C590 368, 640 302, 705 322 C765 340, 815 394, 870 352 L870 398 C815 436, 765 384, 705 366 C640 348, 590 404, 528 344 Z" fill="#ea4335" fill-opacity="0.18"/>
+
+  <!-- Forecast curve -->
+  <path d="M528 344 C590 386, 640 325, 705 344 C765 362, 815 415, 870 375" fill="none" stroke="#ea4335" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Key station nodes -->
+  <circle cx="250" cy="352" r="5.5" fill="#1a73e8" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="528" cy="344" r="6" fill="#ea4335" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="705" cy="344" r="5.5" fill="#ea4335" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="870" cy="375" r="5.5" fill="#ea4335" stroke="#ffffff" stroke-width="2"/>
+
+  <!-- Bottom feature pills -->
+  <text x="90" y="518" fill="#94a3b8" font-family="Figtree, system-ui, sans-serif" font-size="13" font-weight="600">UNS Statistics &amp; Data Science 2026 · Soil Moisture Gradients · Basin Spatial Kriging</text>
+</svg>

@@ -23,19 +23,11 @@ interface SectionNavProps {
 const EASE = [0.16, 1, 0.3, 1] as const;
 const INDICATOR_SPRING = { type: 'spring', stiffness: 360, damping: 32, mass: 0.78 } as const;
 
-const OBSERVED_SECTION_IDS = [
-  'education',
-  'experience',
-  'organizations',
-  'projects',
-  'skills',
-  'contact',
-] as const;
-
 /**
- * Floating Liquid-Glass pill navigation that automatically adapts between
- * smoked dark glass over Zone 1 (#080a0f) and bright frosted glass over
- * Zone 2 & 3 (#ffffff / #f8fafc), keeping WCAG AA contrast in both states.
+ * Floating Liquid-Glass pill navigation that adapts between dark smoked glass
+ * over Zone 1 (#080a0f) and bright frosted glass over Zone 2 & 3 (#ffffff / #f8fafc),
+ * advancing strictly monotonically left-to-right on scroll:
+ * Education -> Experience -> Organizations/Volunteer -> Projects -> Awards -> Skills.
  */
 export function SectionNav({
   items,
@@ -44,7 +36,7 @@ export function SectionNav({
   activeCredentialTab,
   onNavigateSection,
 }: SectionNavProps) {
-  const [observedId, setObservedId] = useState<string | null>(null);
+  const [observedId, setObservedId] = useState<string>('education');
   const [overLightSurface, setOverLightSurface] = useState(false);
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -52,42 +44,60 @@ export function SectionNav({
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const targets = OBSERVED_SECTION_IDS.map((id) => document.getElementById(id)).filter(
-      (el): el is HTMLElement => el !== null
-    );
-    if (targets.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setObservedId(entry.target.id);
-        }
-      },
-      { rootMargin: '-30% 0px -56% 0px' }
-    );
-    targets.forEach((el) => observer.observe(el));
-
-    const syncSurfaceAndEdges = () => {
+    const syncScrollState = () => {
       const lightZone = document.getElementById('portfolio-content');
       if (lightZone) {
         const rect = lightZone.getBoundingClientRect();
-        // Flip smoothly to light frosted glass as soon as the white archive meets the floating pill
         setOverLightSurface(rect.top <= 72);
       }
 
+      const probeY = window.scrollY + window.innerHeight * 0.36;
+      const eduEl = document.getElementById('education');
+      const expEl = document.getElementById('experience');
+      const orgEl = document.getElementById('organizations');
+      const projEl = document.getElementById('projects');
+      const skillsEl = document.getElementById('skills');
+
+      const getTop = (el: HTMLElement | null) =>
+        el ? el.getBoundingClientRect().top + window.scrollY : Infinity;
+
+      const eduTop = getTop(eduEl);
+      const expTop = getTop(expEl);
+      const orgTop = getTop(orgEl);
+      const projTop = getTop(projEl);
+      const skillsTop = getTop(skillsEl);
+
+      // On desktop, Education and Experience sit side-by-side in the same row.
+      // Split that row smoothly at its midpoint so scrolling advances Education -> Experience cleanly.
+      const isSideBySide =
+        eduEl && expEl && Math.abs(eduTop - expTop) < 40;
+      const expThreshold = isSideBySide
+        ? eduTop + Math.max(160, (expEl.offsetHeight || 420) * 0.42)
+        : expTop;
+
       const atBottom =
-        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-      if (atBottom) setObservedId('contact');
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+
+      if (atBottom || probeY >= skillsTop - 120) {
+        setObservedId('skills');
+      } else if (probeY >= projTop) {
+        setObservedId('projects');
+      } else if (probeY >= orgTop) {
+        setObservedId('organizations');
+      } else if (probeY >= expThreshold) {
+        setObservedId('experience');
+      } else {
+        setObservedId('education');
+      }
     };
 
-    syncSurfaceAndEdges();
-    window.addEventListener('scroll', syncSurfaceAndEdges, { passive: true });
-    window.addEventListener('resize', syncSurfaceAndEdges);
+    syncScrollState();
+    window.addEventListener('scroll', syncScrollState, { passive: true });
+    window.addEventListener('resize', syncScrollState);
 
     return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', syncSurfaceAndEdges);
-      window.removeEventListener('resize', syncSurfaceAndEdges);
+      window.removeEventListener('scroll', syncScrollState);
+      window.removeEventListener('resize', syncScrollState);
     };
   }, []);
 
@@ -125,7 +135,7 @@ export function SectionNav({
   const splitAt = Math.ceil(navCore.length / 2);
   const leftLinks = navCore.slice(0, splitAt);
   const rightLinks = navCore.slice(splitAt);
-  const activeLabel = items.find((i) => i.id === activeId)?.label ?? 'Projects';
+  const activeLabel = items.find((i) => i.id === activeId)?.label ?? 'Education';
   const showBar = reduceMotion ? true : visible;
   const indicatorTransition = reduceMotion ? { duration: 0 } : INDICATOR_SPRING;
 
@@ -135,9 +145,10 @@ export function SectionNav({
 
   const handleNavClick = (id: string) => {
     onNavigateSection?.(id);
-    setObservedId(
-      id === 'awards' ? 'projects' : id === 'volunteer' ? 'organizations' : id
-    );
+    if (id === 'awards') setObservedId('projects');
+    else if (id === 'volunteer') setObservedId('organizations');
+    else if (id === 'contact') setObservedId('skills');
+    else setObservedId(id);
   };
 
   const renderDesktopLink = (item: NavItem) => {
