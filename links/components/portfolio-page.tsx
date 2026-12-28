@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   motion,
   useMotionTemplate,
@@ -11,17 +11,20 @@ import {
 } from 'motion/react';
 import Elias, { type EliasBook } from '@/components/ui/elias-author-hero';
 import { ParticleCanvas } from '@/components/ui/particle-canvas';
-import { ProjectCard } from '@/components/project-card';
 import { SectionNav, type NavItem } from '@/components/section-nav';
-import { SectionShell } from '@/components/sections/section-shell';
-import { ExperienceSection } from '@/components/sections/experience-section';
-import { OrganizationsSection } from '@/components/sections/organizations-section';
-import { VolunteerSection } from '@/components/sections/volunteer-section';
-import { AwardsSection } from '@/components/sections/awards-section';
-import { EducationSection } from '@/components/sections/education-section';
-import { SkillsSection } from '@/components/sections/skills-section';
-import { ContactFooter } from '@/components/sections/contact-footer';
-import { OWNER_PROFILE, PROFILE_LINKS, PROJECTS } from '@/lib/site-data';
+import { OverviewBento } from '@/components/sections/overview-bento';
+import { CredentialsBand } from '@/components/sections/credentials-band';
+import { PortfolioArchive } from '@/components/sections/portfolio-archive';
+import { CaseStudyModal } from '@/components/sections/case-study-modal';
+import { MomentsContactSheet } from '@/components/sections/moments-contact-sheet';
+import { PhysicsSkillsFooter } from '@/components/sections/physics-skills-footer';
+import {
+  ALL_ARCHIVE_PROJECTS,
+  OWNER_PROFILE,
+  PROFILE_LINKS,
+  PROJECTS,
+  type Project,
+} from '@/lib/site-data';
 import {
   AWARDS,
   EDUCATION,
@@ -30,6 +33,7 @@ import {
   SKILL_GROUPS,
   VOLUNTEER,
 } from '@/lib/portfolio-data';
+import { MOMENTS, TECH_TOKENS } from '@/lib/moments-data';
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'projects', label: 'Projects', show: PROJECTS.length > 0 },
@@ -134,6 +138,11 @@ export function PortfolioPage() {
   const darkSheetRef = useRef<HTMLDivElement | null>(null);
   const navTimerRef = useRef<number | null>(null);
   const [darkNavVisible, setDarkNavVisible] = useState(false);
+  const [archiveTab, setArchiveTab] = useState<'projects' | 'awards'>('projects');
+  const [credentialTab, setCredentialTab] = useState<'organizations' | 'volunteer'>(
+    'organizations'
+  );
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const reduceMotion = useReducedMotion();
 
   const { scrollYProgress } = useScroll({
@@ -141,7 +150,7 @@ export function PortfolioPage() {
     offset: ['start end', 'start start'],
   });
 
-  // Reveal the dark portfolio navbar smoothly ~280ms after the dark curtain settles into place
+  // Reveal the sticky portfolio navbar smoothly ~280ms after the dark curtain settles
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     if (latest >= 0.86) {
       if (navTimerRef.current === null && !darkNavVisible) {
@@ -165,6 +174,46 @@ export function PortfolioPage() {
     };
   }, []);
 
+  const syncTabsForTarget = useCallback((id: string) => {
+    if (id === 'projects' || id.startsWith('mission-')) setArchiveTab('projects');
+    if (id === 'awards') setArchiveTab('awards');
+    if (id === 'organizations') setCredentialTab('organizations');
+    if (id === 'volunteer') setCredentialTab('volunteer');
+  }, []);
+
+  // Keep tabs aligned when links from the untouched Stage 1 hero navbar update window.location.hash
+  useEffect(() => {
+    const syncFromHash = () => {
+      const id = window.location.hash.replace(/^#/, '');
+      if (id) syncTabsForTarget(id);
+    };
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, [syncTabsForTarget]);
+
+  const scrollToElement = useCallback(
+    (id: string) => {
+      syncTabsForTarget(id);
+      window.requestAnimationFrame(() => {
+        const el = document.getElementById(id);
+        el?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      });
+    },
+    [reduceMotion, syncTabsForTarget]
+  );
+
+  const handleJumpToArchive = useCallback(
+    (tab: 'projects' | 'awards') => {
+      setArchiveTab(tab);
+      window.requestAnimationFrame(() => {
+        const el = document.getElementById('projects');
+        el?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      });
+    },
+    [reduceMotion]
+  );
+
   const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.935]);
   const heroOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.5]);
   const sheetFactor = useTransform(scrollYProgress, [0, 0.22, 0.54, 0.88], [1, 0.48, 0.12, 0]);
@@ -179,7 +228,7 @@ export function PortfolioPage() {
         Skip to portfolio content
       </a>
 
-      {/* Stage 1: White editorial landing hero */}
+      {/* Stage 1: Untouched white editorial landing hero */}
       <div className="relative z-10 bg-[#ffffff] lg:sticky lg:top-0">
         <motion.div
           style={
@@ -238,67 +287,88 @@ export function PortfolioPage() {
         </motion.div>
       </div>
 
-      {/* Stage 2: Dark slide-over portfolio sheet revealed on scroll */}
+      {/* Stage 2: Redesigned multi-zone interactive portfolio sheet */}
       <motion.div
         ref={darkSheetRef}
         style={reduceMotion ? undefined : { clipPath: sheetClipPath }}
         className="relative z-20 min-h-screen w-full bg-[#080a0f] text-ink shadow-[0_-24px_64px_-24px_rgba(8,10,15,0.55)]"
       >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-          <div className="sticky top-0 h-screen w-full overflow-hidden">
-            <ParticleCanvas
-              particles={520}
-              particleBaseLight={46}
-              particleAddedLight={36}
-              sourceBaseDist={280}
-              sourceVariedDist={110}
-              enableTrails={false}
+        <SectionNav
+          items={NAV_ITEMS}
+          visible={darkNavVisible}
+          activeArchiveTab={archiveTab}
+          activeCredentialTab={credentialTab}
+          onNavigateSection={syncTabsForTarget}
+        />
+
+        {/* Zone 1 (Dark Obsidian + ParticleCanvas): Bento Overview, 3 Dossiers & Credentials */}
+        <div className="relative">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+            <div className="sticky top-0 h-screen w-full overflow-hidden">
+              <ParticleCanvas
+                particles={520}
+                particleBaseLight={46}
+                particleAddedLight={36}
+                sourceBaseDist={280}
+                sourceVariedDist={110}
+                enableTrails={false}
+              />
+            </div>
+          </div>
+
+          <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-10">
+            <OverviewBento
+              projects={PROJECTS}
+              totalProjectsCount={ALL_ARCHIVE_PROJECTS.length}
+              awardsCount={AWARDS.length}
+              pdfUrl={OWNER_PROFILE.portfolioPdfUrl}
+              onSelectProject={setSelectedProject}
+              onJumpToArchive={handleJumpToArchive}
+              onJumpToSection={scrollToElement}
+            />
+
+            <CredentialsBand
+              education={EDUCATION}
+              experience={EXPERIENCE}
+              organizations={ORGANIZATIONS}
+              volunteer={VOLUNTEER}
+              activeTab={credentialTab}
+              onTabChange={setCredentialTab}
             />
           </div>
         </div>
 
-        {/* Full-width synced navbar that glides in smoothly once the dark panel settles */}
-        <SectionNav items={NAV_ITEMS} visible={darkNavVisible} />
+        {/* Zone 2 (Crisp Light Editorial): Tabbed Portfolio Archive & Beyond the Dataset Polaroids */}
+        <main id="portfolio-content" className="relative z-10">
+          <PortfolioArchive
+            projects={ALL_ARCHIVE_PROJECTS}
+            awards={AWARDS}
+            activeTab={archiveTab}
+            onTabChange={setArchiveTab}
+            onSelectProject={setSelectedProject}
+          />
 
-        <main
-          id="portfolio-content"
-          className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-2 pb-14 sm:px-6 sm:pt-4 sm:pb-20"
-        >
-          <div className="relative">
-            <div
-              aria-hidden="true"
-              className="reading-scrim pointer-events-none absolute inset-y-0 -inset-x-4 -z-10 sm:-inset-x-10"
-            />
-
-            <SectionShell id="projects" title="Projects" meta="Live dashboards">
-              <div className="space-y-5">
-                {PROJECTS.map((project, index) => (
-                  <ProjectCard
-                    key={project.id}
-                    project={project}
-                    mirrored={index % 2 === 1}
-                  />
-                ))}
-              </div>
-            </SectionShell>
-
-            <ExperienceSection entries={EXPERIENCE} />
-            <OrganizationsSection groups={ORGANIZATIONS} />
-            <VolunteerSection entries={VOLUNTEER} />
-            <AwardsSection awards={AWARDS} />
-            <EducationSection entries={EDUCATION} />
-            <SkillsSection groups={SKILL_GROUPS} />
-
-            <ContactFooter
-              name={OWNER_PROFILE.name}
-              affiliation={OWNER_PROFILE.role}
-              location={OWNER_PROFILE.location}
-              email={OWNER_PROFILE.email}
-              profiles={PROFILE_LINKS}
-            />
-          </div>
+          <MomentsContactSheet moments={MOMENTS} />
         </main>
+
+        {/* Zone 3 (Direct Contact + Interactive 2D Physics Tech-Stack Footer) */}
+        <div className="relative z-10">
+          <PhysicsSkillsFooter
+            name={OWNER_PROFILE.name}
+            affiliation={OWNER_PROFILE.role}
+            location={OWNER_PROFILE.location}
+            email={OWNER_PROFILE.email}
+            pdfUrl={OWNER_PROFILE.portfolioPdfUrl}
+            profiles={PROFILE_LINKS}
+            tokens={TECH_TOKENS}
+          />
+        </div>
       </motion.div>
+
+      <CaseStudyModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </div>
   );
 }

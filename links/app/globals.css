@@ -360,3 +360,33 @@
 .scroll-progress {
   opacity: 0;
 }
+
+/* Horizontal archive rail scrollbar suppression while staying scrollable */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Physical polaroid tilt on desktop, straightening cleanly on hover/focus */
+@media (min-width: 640px) {
+  .polaroid-card {
+    transform: rotate(var(--polaroid-tilt, 0deg));
+  }
+
+  .polaroid-card:hover,
+  .polaroid-card:focus-visible {
+    transform: rotate(0deg) translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .polaroid-card,
+  .polaroid-card:hover,
+  .polaroid-card:focus-visible {
+    transform: none !important;
+  }
+}

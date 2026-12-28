@@ -14,6 +14,10 @@ interface SectionNavProps {
   items: NavItem[];
   /** Controls the smooth delayed reveal after the dark slide-up transition settles. */
   visible: boolean;
+  /** Syncs active indicator when tab-based sections switch between Projects/Awards or Orgs/Volunteer. */
+  activeArchiveTab: 'projects' | 'awards';
+  activeCredentialTab: 'organizations' | 'volunteer';
+  onNavigateSection?: (id: string) => void;
 }
 
 const FOCUS_RING =
@@ -22,43 +26,52 @@ const FOCUS_RING =
 const EASE = [0.16, 1, 0.3, 1] as const;
 const INDICATOR_SPRING = { type: 'spring', stiffness: 360, damping: 32, mass: 0.78 } as const;
 
+const OBSERVED_SECTION_IDS = [
+  'education',
+  'experience',
+  'organizations',
+  'projects',
+  'skills',
+  'contact',
+] as const;
+
 /**
- * Dark portfolio navbar synced with the landing hero's editorial navbar:
- * centered `'AZMI` wordmark flanked by all 7 portfolio sections and a matching
- * red-disc Contact pill on the right. Active section highlight glides smoothly
- * across items using Motion shared layoutId transitions.
+ * Sticky dark portfolio navbar synced with the landing hero's 7-link layout.
+ * Active highlight uses crisp bold white text and a gliding Google Red dot.
  */
-export function SectionNav({ items, visible }: SectionNavProps) {
-  const [activeId, setActiveId] = useState<string | null>(null);
+export function SectionNav({
+  items,
+  visible,
+  activeArchiveTab,
+  activeCredentialTab,
+  onNavigateSection,
+}: SectionNavProps) {
+  const [observedId, setObservedId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const targets = items
-      .map((item) => document.getElementById(item.id))
-      .filter((el): el is HTMLElement => el !== null);
+    const targets = OBSERVED_SECTION_IDS.map((id) => document.getElementById(id)).filter(
+      (el): el is HTMLElement => el !== null
+    );
     if (targets.length === 0) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) setActiveId(entry.target.id);
+          if (entry.isIntersecting) setObservedId(entry.target.id);
         }
       },
-      { rootMargin: '-36% 0px -56% 0px' }
+      { rootMargin: '-32% 0px -56% 0px' }
     );
     targets.forEach((el) => observer.observe(el));
 
     const syncEdges = () => {
-      if (window.scrollY < targets[0].offsetTop - window.innerHeight * 0.45) {
-        setActiveId(null);
-        return;
-      }
       const atBottom =
-        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-      if (atBottom) setActiveId(targets[targets.length - 1].id);
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom) setObservedId('contact');
     };
     window.addEventListener('scroll', syncEdges, { passive: true });
 
@@ -66,7 +79,7 @@ export function SectionNav({ items, visible }: SectionNavProps) {
       observer.disconnect();
       window.removeEventListener('scroll', syncEdges);
     };
-  }, [items]);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -91,6 +104,14 @@ export function SectionNav({ items, visible }: SectionNavProps) {
 
   if (items.length === 0) return null;
 
+  // Map container section IDs onto the active tab ID so navbar highlight always reflects the live tab
+  const activeId =
+    observedId === 'projects'
+      ? activeArchiveTab
+      : observedId === 'organizations'
+        ? activeCredentialTab
+        : observedId;
+
   const navCore = items.filter((item) => item.id !== 'contact');
   const splitAt = Math.ceil(navCore.length / 2);
   const leftLinks = navCore.slice(0, splitAt);
@@ -99,6 +120,13 @@ export function SectionNav({ items, visible }: SectionNavProps) {
   const showBar = reduceMotion ? true : visible;
   const indicatorTransition = reduceMotion ? { duration: 0 } : INDICATOR_SPRING;
 
+  const handleNavClick = (id: string) => {
+    onNavigateSection?.(id);
+    setObservedId(
+      id === 'awards' ? 'projects' : id === 'volunteer' ? 'organizations' : id
+    );
+  };
+
   const renderDesktopLink = (item: NavItem) => {
     const current = item.id === activeId;
     return (
@@ -106,7 +134,7 @@ export function SectionNav({ items, visible }: SectionNavProps) {
         <a
           href={`#${item.id}`}
           aria-current={current ? 'location' : undefined}
-          onClick={() => setActiveId(item.id)}
+          onClick={() => handleNavClick(item.id)}
           className={cn(
             'nav-roll-link relative inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[12px] tracking-[0.06em] uppercase transition-colors duration-300 xl:px-3.5 xl:text-[12.5px]',
             current ? 'font-bold text-ink' : 'font-medium text-ink-muted hover:text-ink',
@@ -147,14 +175,13 @@ export function SectionNav({ items, visible }: SectionNavProps) {
           : { opacity: 0, y: -14, pointerEvents: 'none' as const }
       }
       transition={reduceMotion ? { duration: 0 } : { duration: 0.55, ease: EASE }}
-      className="sticky top-0 z-40 mb-6 w-full border-b border-line bg-[#080a0f]/95 backdrop-blur-md sm:mb-8"
+      className="sticky top-0 z-40 w-full border-b border-line bg-[#080a0f]/95 backdrop-blur-md"
     >
       <LayoutGroup id="portfolio-nav">
         <nav
           aria-label="Portfolio sections"
           className="relative mx-auto grid w-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3 sm:px-6 lg:h-[82px] lg:px-10 lg:py-0"
         >
-          {/* Reading progress rule bridging Google Blue and Google Red */}
           <span
             aria-hidden="true"
             className="scroll-progress pointer-events-none absolute inset-x-4 bottom-0 h-[2px] rounded-full sm:inset-x-6 lg:inset-x-10"
@@ -194,7 +221,7 @@ export function SectionNav({ items, visible }: SectionNavProps) {
                         href={`#${item.id}`}
                         aria-current={current ? 'location' : undefined}
                         onClick={() => {
-                          setActiveId(item.id);
+                          handleNavClick(item.id);
                           setOpen(false);
                         }}
                         className={cn(
@@ -254,7 +281,7 @@ export function SectionNav({ items, visible }: SectionNavProps) {
             <a
               href="#contact"
               aria-label="Contact"
-              onClick={() => setActiveId('contact')}
+              onClick={() => handleNavClick('contact')}
               className="dark-cta shrink-0 max-sm:gap-0 max-sm:p-1"
             >
               <span className="max-sm:sr-only">Contact</span>
