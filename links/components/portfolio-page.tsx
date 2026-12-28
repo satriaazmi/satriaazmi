@@ -209,7 +209,7 @@ export function PortfolioPage() {
     (tab: 'projects' | 'awards') => {
       setArchiveTab(tab);
       window.requestAnimationFrame(() => {
-        const el = document.getElementById('projects');
+        const el = document.getElementById(tab === 'awards' ? 'awards' : 'projects');
         el?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
       });
     },
@@ -295,14 +295,6 @@ export function PortfolioPage() {
         style={reduceMotion ? undefined : { clipPath: sheetClipPath }}
         className="relative z-20 min-h-screen w-full bg-[#080a0f] text-ink shadow-[0_-24px_64px_-24px_rgba(8,10,15,0.55)]"
       >
-        <SectionNav
-          items={NAV_ITEMS}
-          visible={darkNavVisible}
-          activeArchiveTab={archiveTab}
-          activeCredentialTab={credentialTab}
-          onNavigateSection={syncTabsForTarget}
-        />
-
         {/* Zone 1 (Dark Obsidian + ParticleCanvas): Bento Overview, 3 Dossiers & Credentials */}
         <div className="relative">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
@@ -373,6 +365,14 @@ export function PortfolioPage() {
           />
         </div>
       </motion.div>
+
+      <SectionNav
+        items={NAV_ITEMS}
+        visible={darkNavVisible}
+        activeArchiveTab={archiveTab}
+        activeCredentialTab={credentialTab}
+        onNavigateSection={syncTabsForTarget}
+      />
 
       <CaseStudyModal
         project={selectedProject}

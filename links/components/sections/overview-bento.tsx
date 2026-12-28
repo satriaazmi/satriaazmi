@@ -221,7 +221,7 @@ export function OverviewBento({
         <div
           className={cn(
             'flex flex-col justify-center',
-            !reduceMotion && 'lg:sticky lg:top-[82px] lg:h-[calc(100vh-82px)] lg:overflow-hidden'
+            !reduceMotion && 'lg:sticky lg:top-0 lg:h-screen lg:overflow-hidden lg:pt-16'
           )}
         >
           <motion.div

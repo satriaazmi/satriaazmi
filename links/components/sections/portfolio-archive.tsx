@@ -1,8 +1,15 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'motion/react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Camera, Code2 } from 'lucide-react';
 import type { AwardEntry } from '@/lib/portfolio-data';
 import type { Project } from '@/lib/site-data';
@@ -16,17 +23,20 @@ interface PortfolioArchiveProps {
   onSelectProject: (project: Project) => void;
 }
 
-type ProjectFilter = 'all' | 'dashboard' | 'ml';
-
 const FOCUS_RING =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a73e8]';
-const TAB_SPRING = { type: 'spring', stiffness: 380, damping: 32, mass: 0.78 } as const;
 const FLUID_EASE = [0.16, 1, 0.3, 1] as const;
 
-const FEATURED_AWARD_RANKS: Record<string, { badge: string; accent: 'red' | 'blue' }> = {
+const AWARD_BADGES: Record<string, { badge: string; accent: 'red' | 'blue' }> = {
   'baktibca-best-performer-2026': { badge: 'BEST', accent: 'blue' },
   'gelar-rasa-2026': { badge: '3RD', accent: 'red' },
   'satria-data-bdc': { badge: '#30', accent: 'blue' },
+  'bakti-bca': { badge: '2026', accent: 'blue' },
+  'best-young-staff': { badge: 'BEST', accent: 'red' },
+  'best-intern': { badge: 'BEST', accent: 'blue' },
+  'best-student': { badge: '2ND', accent: 'red' },
+  'osnk-2023': { badge: '2ND', accent: 'blue' },
+  'osnk-2022': { badge: '2ND', accent: 'red' },
 };
 
 export function PortfolioArchive({
@@ -36,79 +46,383 @@ export function PortfolioArchive({
   onTabChange,
   onSelectProject,
 }: PortfolioArchiveProps) {
-  const [filter, setFilter] = useState<ProjectFilter>('all');
-  const [railProgress, setRailProgress] = useState(0);
-  const railRef = useRef<HTMLDivElement | null>(null);
+  const runwayRef = useRef<HTMLDivElement | null>(null);
+  const desktopViewportRef = useRef<HTMLDivElement | null>(null);
+  const projectsTrackRef = useRef<HTMLDivElement | null>(null);
+  const awardsTrackRef = useRef<HTMLDivElement | null>(null);
+  const mobileRailRef = useRef<HTMLDivElement | null>(null);
   const reduceMotion = useReducedMotion();
 
-  const filteredProjects = useMemo(() => {
-    if (filter === 'all') return projects;
-    return projects.filter((p) => p.category === filter);
-  }, [projects, filter]);
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [maxShifts, setMaxShifts] = useState({ projects: 1600, awards: 1600 });
+  const [phaseProgress, setPhaseProgress] = useState(0);
 
+  // Track lg breakpoint cleanly for desktop scroll-pinned horizontal choreography
   useEffect(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const syncProgress = () => {
-      const maxScroll = Math.max(1, rail.scrollWidth - rail.clientWidth);
-      setRailProgress(Math.min(1, Math.max(0, rail.scrollLeft / maxScroll)));
-    };
-    syncProgress();
-    rail.addEventListener('scroll', syncProgress, { passive: true });
-    window.addEventListener('resize', syncProgress);
-    return () => {
-      rail.removeEventListener('scroll', syncProgress);
-      window.removeEventListener('resize', syncProgress);
-    };
-  }, [filteredProjects.length, activeTab]);
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
-  const scrollRail = (dir: 'prev' | 'next') => {
-    const rail = railRef.current;
+  const pinnedMode = isDesktop && !reduceMotion;
+
+  // Measure horizontal overflow width of both tracks so the last card always lands flush right
+  useLayoutEffect(() => {
+    if (!pinnedMode) return;
+    const measure = () => {
+      const vp = desktopViewportRef.current;
+      if (!vp) return;
+      const vpW = vp.clientWidth;
+      const pW = projectsTrackRef.current?.scrollWidth ?? 0;
+      const aW = awardsTrackRef.current?.scrollWidth ?? 0;
+      setMaxShifts((prev) => ({
+        projects: pW > 0 ? Math.max(0, pW - vpW + 24) : prev.projects,
+        awards: aW > 0 ? Math.max(0, aW - vpW + 24) : prev.awards,
+      }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (desktopViewportRef.current) ro.observe(desktopViewportRef.current);
+    if (projectsTrackRef.current) ro.observe(projectsTrackRef.current);
+    if (awardsTrackRef.current) ro.observe(awardsTrackRef.current);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [pinnedMode, activeTab]);
+
+  const { scrollYProgress } = useScroll({
+    target: runwayRef,
+    offset: ['start start', 'end end'],
+  });
+
+  // Automatically switch Projects (0..0.56) -> Awards (0.56..1.0) during desktop vertical scroll
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    if (!pinnedMode) return;
+    const nextTab: 'projects' | 'awards' = latest >= 0.56 ? 'awards' : 'projects';
+    if (nextTab !== activeTab) onTabChange(nextTab);
+
+    if (nextTab === 'projects') {
+      setPhaseProgress(Math.min(1, Math.max(0, (latest - 0.03) / 0.5)));
+    } else {
+      setPhaseProgress(Math.min(1, Math.max(0, (latest - 0.58) / 0.38)));
+    }
+  });
+
+  const projectsX = useTransform(scrollYProgress, [0.03, 0.53], [0, -maxShifts.projects]);
+  const awardsX = useTransform(scrollYProgress, [0.58, 0.96], [0, -maxShifts.awards]);
+
+  const jumpToPhase = useCallback(
+    (tab: 'projects' | 'awards') => {
+      onTabChange(tab);
+      if (!pinnedMode || !runwayRef.current) return;
+      const rect = runwayRef.current.getBoundingClientRect();
+      const runwayTop = window.scrollY + rect.top;
+      const scrollRange = Math.max(1, runwayRef.current.offsetHeight - window.innerHeight);
+      const targetProgress = tab === 'projects' ? 0.03 : 0.6;
+      window.scrollTo({
+        top: Math.round(runwayTop + scrollRange * targetProgress),
+        behavior: 'smooth',
+      });
+    },
+    [pinnedMode, onTabChange]
+  );
+
+  // Support external hash jumps (#awards) scrolling directly to Phase 2 on desktop
+  useEffect(() => {
+    const onHash = () => {
+      if (!pinnedMode) return;
+      if (window.location.hash === '#awards') {
+        window.requestAnimationFrame(() => jumpToPhase('awards'));
+      }
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [pinnedMode, jumpToPhase]);
+
+  const stepArrow = (dir: 'prev' | 'next') => {
+    if (pinnedMode) {
+      const delta = dir === 'next' ? 420 : -420;
+      window.scrollBy({ top: delta, behavior: 'smooth' });
+      return;
+    }
+    const rail = mobileRailRef.current;
     if (!rail) return;
-    const step = Math.max(320, Math.round(rail.clientWidth * 0.78));
     rail.scrollBy({
-      left: dir === 'next' ? step : -step,
+      left: dir === 'next' ? 320 : -320,
       behavior: reduceMotion ? 'auto' : 'smooth',
     });
   };
 
-  const featuredAwards = awards.slice(0, 3);
-  const restAwards = awards.slice(3);
+  const renderProjectCard = (project: Project, index: number) => (
+    <article
+      key={project.id}
+      id={`mission-${project.id}`}
+      className="group relative flex w-[84vw] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[#dce3ee] bg-white transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:border-[#1a73e8]/60 hover:shadow-[0_24px_54px_-24px_rgba(17,19,24,0.24)] sm:w-[400px] lg:w-[410px]"
+    >
+      <button
+        type="button"
+        onClick={() => onSelectProject(project)}
+        aria-label={`Inspect ${project.title} case study`}
+        className={cn(
+          'relative block w-full overflow-hidden border-b border-[#e2e8f0] text-left',
+          FOCUS_RING
+        )}
+      >
+        {project.screenshot ? (
+          <div className="relative aspect-[16/10] w-full bg-[#f1f4f9] p-2.5">
+            <Image
+              src={project.screenshot}
+              alt={`${project.title} screenshot`}
+              width={960}
+              height={600}
+              sizes="(min-width: 1024px) 410px, 84vw"
+              className="h-full w-full rounded-lg border border-[#111318]/10 object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.035]"
+            />
+            <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-[#111318]/90 px-3 py-1 text-[11px] font-semibold text-white shadow-md transition-transform duration-300 group-hover:scale-105">
+              <span>Expand Case Study</span>
+              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+            </span>
+          </div>
+        ) : (
+          <div className="relative flex aspect-[16/10] w-full flex-col justify-between bg-gradient-to-br from-[#0e1525] via-[#0b101b] to-[#1a1016] p-5 text-[#f8fafc]">
+            <div className="flex items-center justify-between text-xs font-semibold text-[#8ab4f8]">
+              <span>{project.context ?? 'Research Model'}</span>
+              <span>{project.year}</span>
+            </div>
+            <div>
+              <div className="font-display text-2xl font-black tracking-[-0.03em] text-white">
+                {project.headlineMetric.split(' · ')[0]}
+              </div>
+              <div className="mt-1 text-xs font-medium text-[#cbd5e1]">
+                {project.headlineMetric.split(' · ')[1] ?? project.subtitle}
+              </div>
+            </div>
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white">
+              <span>Expand Case Study</span>
+              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+            </span>
+          </div>
+        )}
+      </button>
+
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="font-semibold text-[#b3261e]">
+            {String(index + 1).padStart(2, '0')} · {project.context ?? project.year}
+          </span>
+          <span className="font-semibold text-[#1967d2]">
+            {project.headlineMetric.split(' · ')[0]}
+          </span>
+        </div>
+
+        <h3 className="mt-2 font-display text-lg font-extrabold tracking-[-0.025em] text-[#111318] sm:text-xl">
+          {project.title}
+        </h3>
+        <p className="mt-0.5 text-sm font-medium text-[#525866]">{project.subtitle}</p>
+
+        <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-[#525866]">
+          {project.description}
+        </p>
+
+        {project.tags && project.tags.length > 0 && (
+          <ul className="mt-3.5 flex flex-wrap gap-1.5" aria-label="Methods">
+            {project.tags.map((tag) => (
+              <li
+                key={tag}
+                className="rounded-md border border-[#dce3ee] bg-[#f1f4f9] px-2.5 py-0.5 text-[11px] font-medium text-[#111318]"
+              >
+                {tag}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-auto flex items-center justify-between gap-3 border-t border-[#e2e8f0] pt-3.5 mt-4">
+          <button
+            type="button"
+            onClick={() => onSelectProject(project)}
+            className={cn(
+              'inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#d93025] px-4 text-xs font-semibold tracking-[0.04em] text-white uppercase transition-colors hover:bg-[#b3261e]',
+              FOCUS_RING
+            )}
+          >
+            <span>Details</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+
+          <div className="flex items-center gap-3">
+            <a
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                'inline-flex min-h-[38px] items-center gap-1 text-xs font-semibold text-[#1967d2] transition-colors hover:text-[#111318]',
+                FOCUS_RING
+              )}
+            >
+              <span>{project.ctaLabel === 'Open Repository' ? 'Repo' : 'Live'}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+
+            {project.repoUrl && project.repoUrl !== project.url && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.title} GitHub repository`}
+                className={cn(
+                  'inline-flex min-h-[38px] items-center gap-1 text-xs font-medium text-[#525866] transition-colors hover:text-[#111318]',
+                  FOCUS_RING
+                )}
+              >
+                <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Code</span>
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+
+  const renderAwardCard = (award: AwardEntry, idx: number) => {
+    const rank = AWARD_BADGES[award.id] ?? { badge: award.year, accent: 'blue' };
+    return (
+      <article
+        key={award.id}
+        className="group flex w-[82vw] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[#dce3ee] bg-white transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:border-[#1a73e8]/60 hover:shadow-[0_22px_48px_-24px_rgba(17,19,24,0.22)] sm:w-[340px] lg:w-[350px]"
+      >
+        {/* Compact visual photo thumbnail slot */}
+        <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#e2e8f0]">
+          {award.photoSrc ? (
+            <Image
+              src={award.photoSrc}
+              alt={award.title}
+              width={640}
+              height={400}
+              className="h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+            />
+          ) : (
+            <div
+              className={cn(
+                'flex h-full w-full flex-col justify-between p-4',
+                rank.accent === 'red' ? 'bg-[#fce8e6]' : 'bg-[#e8f0fe]'
+              )}
+            >
+              <div className="flex items-center justify-between">
+                <span
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-md border bg-white px-2 py-0.5 text-[11px] font-semibold',
+                    rank.accent === 'red'
+                      ? 'border-[#f6aea9] text-[#b3261e]'
+                      : 'border-[#c5dafc] text-[#1967d2]'
+                  )}
+                >
+                  <Camera className="h-3 w-3" aria-hidden="true" />
+                  <span>Award Photo</span>
+                </span>
+                <span className="text-xs font-semibold text-[#525866]">
+                  {award.month ? `${award.month} ${award.year}` : award.year}
+                </span>
+              </div>
+
+              <div
+                className={cn(
+                  'font-display text-4xl leading-none font-black tracking-[-0.04em]',
+                  rank.accent === 'red' ? 'text-[#d93025]' : 'text-[#1a73e8]'
+                )}
+              >
+                {rank.badge}
+              </div>
+
+              {award.slotFilename && (
+                <div className="truncate rounded bg-white/85 px-2 py-1 text-[11px] text-[#525866]">
+                  {award.slotFilename}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-1 flex-col justify-between p-5">
+          <div>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span
+                className={cn(
+                  'font-bold',
+                  rank.accent === 'red' ? 'text-[#b3261e]' : 'text-[#1967d2]'
+                )}
+              >
+                {String(idx + 1).padStart(2, '0')} · {rank.badge}
+              </span>
+              <span className="font-medium text-[#525866]">
+                {award.month ? `${award.month} ${award.year}` : award.year}
+              </span>
+            </div>
+
+            <h3 className="mt-2 font-display text-base leading-snug font-extrabold text-[#111318]">
+              {award.title}
+            </h3>
+          </div>
+
+          <p className="mt-4 border-t border-[#e2e8f0] pt-3 text-xs font-medium text-[#525866]">
+            {award.issuer}
+          </p>
+        </div>
+      </article>
+    );
+  };
 
   return (
     <section
       id="projects"
+      ref={runwayRef}
       aria-labelledby="archive-heading"
-      className="relative scroll-mt-20 bg-[#ffffff] text-[#111318]"
+      className={cn(
+        'relative scroll-mt-16 bg-[#ffffff] text-[#111318]',
+        pinnedMode && 'lg:h-[420vh]'
+      )}
     >
-      <span id="awards" className="scroll-mt-20" aria-hidden="true" />
+      <span
+        id="awards"
+        className={cn(
+          'pointer-events-none absolute left-0 h-px w-px',
+          pinnedMode ? 'top-[60%]' : 'top-0 scroll-mt-20'
+        )}
+        aria-hidden="true"
+      />
 
-      <div className="mx-auto w-full max-w-[1280px] px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-24 lg:px-10">
-        {/* Archive Header + Primary Tabs */}
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.35 }}
-          transition={{ duration: 0.65, ease: FLUID_EASE }}
-          className="flex flex-col gap-6 border-b border-[#e2e8f0] pb-7 lg:flex-row lg:items-end lg:justify-between"
-        >
+      <div
+        className={cn(
+          'mx-auto flex w-full max-w-[1360px] flex-col px-4 py-14 sm:px-6 sm:py-16 lg:px-10',
+          pinnedMode && 'lg:sticky lg:top-0 lg:h-screen lg:justify-center lg:py-0 lg:pt-16'
+        )}
+      >
+        {/* Header + Projects/Awards Tab Switcher + Arrows */}
+        <div className="mb-6 flex flex-col gap-5 border-b border-[#e2e8f0] pb-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h2
               id="archive-heading"
-              className="font-display text-[2.25rem] leading-[1.02] font-black tracking-[-0.04em] text-[#111318] sm:text-[3.25rem]"
+              className="font-display text-[2.1rem] leading-[1.02] font-black tracking-[-0.04em] text-[#111318] sm:text-[3rem]"
             >
               Portfolio Archive
             </h2>
-            <p className="mt-2 max-w-[54ch] text-sm leading-relaxed text-[#525866] sm:text-[15px]">
-              Interactive dashboards, econometric models, competition ML pipelines, and national recognition.
+            <p className="mt-1.5 max-w-[56ch] text-sm leading-relaxed text-[#525866]">
+              {pinnedMode
+                ? 'Scroll down to glide through all 7 projects, automatically continue into 9 awards, then proceed below.'
+                : 'Swipe horizontally through all 7 projects and switch to Awards to inspect recognitions.'}
             </p>
           </div>
 
-          <LayoutGroup id="archive-primary-tabs">
+          <div className="flex flex-wrap items-center gap-3">
             <div
               role="tablist"
               aria-label="Portfolio archive categories"
-              className="inline-flex self-start rounded-full border border-[#cbd5e1] bg-[#f1f4f9] p-1"
+              className="inline-flex rounded-full border border-[#cbd5e1] bg-[#f1f4f9] p-1"
             >
               {(
                 [
@@ -123,25 +437,19 @@ export function PortfolioArchive({
                     type="button"
                     role="tab"
                     aria-selected={selected}
-                    onClick={() => onTabChange(tab.id)}
+                    onClick={() => jumpToPhase(tab.id)}
                     className={cn(
-                      'relative inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 font-mono text-xs font-semibold uppercase tracking-[0.06em] transition-colors',
-                      selected ? 'text-white' : 'text-[#525866] hover:text-[#111318]',
+                      'relative inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 text-xs font-semibold uppercase tracking-[0.06em] transition-all duration-300',
+                      selected
+                        ? 'bg-[#1a73e8] text-white shadow-sm'
+                        : 'text-[#525866] hover:text-[#111318]',
                       FOCUS_RING
                     )}
                   >
-                    {selected && (
-                      <motion.span
-                        layoutId="archive-tab-pill"
-                        aria-hidden="true"
-                        transition={reduceMotion ? { duration: 0 } : TAB_SPRING}
-                        className="absolute inset-0 rounded-full bg-[#1a73e8]"
-                      />
-                    )}
-                    <span className="relative z-10">{tab.label}</span>
+                    <span>{tab.label}</span>
                     <span
                       className={cn(
-                        'relative z-10 rounded-full px-1.5 py-0.5 text-[11px]',
+                        'rounded-full px-1.5 py-0.5 text-[11px] transition-colors',
                         selected ? 'bg-white/20 text-white' : 'bg-[#e2e8f0] text-[#111318]'
                       )}
                     >
@@ -151,337 +459,100 @@ export function PortfolioArchive({
                 );
               })}
             </div>
-          </LayoutGroup>
-        </motion.div>
 
-        <AnimatePresence mode="wait" initial={false}>
-          {/* TAB 1: PROJECTS */}
-          {activeTab === 'projects' ? (
-            <motion.div
-              key="archive-projects"
-              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? undefined : { opacity: 0, y: -14 }}
-              transition={{ duration: 0.36, ease: FLUID_EASE }}
-              className="mt-7"
-            >
-              {/* Filter pills + Carousel navigation arrows */}
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                <div
-                  className="flex flex-wrap items-center gap-2"
-                  role="group"
-                  aria-label="Filter projects"
-                >
-                  {(
-                    [
-                      { id: 'all', label: `All (${projects.length})` },
-                      {
-                        id: 'dashboard',
-                        label: `Live Dashboards (${projects.filter((p) => p.category === 'dashboard').length})`,
-                      },
-                      {
-                        id: 'ml',
-                        label: `ML Pipelines (${projects.filter((p) => p.category === 'ml').length})`,
-                      },
-                    ] as const
-                  ).map((item) => {
-                    const active = filter === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => {
-                          setFilter(item.id);
-                          railRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
-                        }}
-                        className={cn(
-                          'inline-flex min-h-[40px] items-center rounded-lg border px-3.5 font-mono text-xs font-medium transition-all duration-200',
-                          active
-                            ? 'border-[#111318] bg-[#111318] text-white'
-                            : 'border-[#cbd5e1] bg-white text-[#525866] hover:border-[#111318] hover:text-[#111318]',
-                          FOCUS_RING
-                        )}
-                      >
-                        {item.label}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="hidden items-center gap-2 md:flex">
-                  <button
-                    type="button"
-                    onClick={() => scrollRail('prev')}
-                    aria-label="Scroll projects left"
-                    className={cn(
-                      'inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#cbd5e1] bg-white text-[#111318] transition-all duration-200 hover:-translate-x-0.5 hover:border-[#1a73e8] hover:text-[#1967d2]',
-                      FOCUS_RING
-                    )}
-                  >
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollRail('next')}
-                    aria-label="Scroll projects right"
-                    className={cn(
-                      'inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#cbd5e1] bg-white text-[#111318] transition-all duration-200 hover:translate-x-0.5 hover:border-[#1a73e8] hover:text-[#1967d2]',
-                      FOCUS_RING
-                    )}
-                  >
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Horizontal swipeable / scrollable archive rail with layout morph */}
-              <div
-                ref={railRef}
-                className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
+            <div className="hidden items-center gap-2 md:flex">
+              <button
+                type="button"
+                onClick={() => stepArrow('prev')}
+                aria-label="Scroll archive backward"
+                className={cn(
+                  'inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#cbd5e1] bg-white text-[#111318] transition-all duration-200 hover:-translate-x-0.5 hover:border-[#1a73e8] hover:text-[#1967d2]',
+                  FOCUS_RING
+                )}
               >
-                <AnimatePresence mode="popLayout">
-                  {filteredProjects.map((project, index) => (
-                    <motion.article
-                      layout={!reduceMotion}
-                      key={project.id}
-                      id={`mission-${project.id}`}
-                      initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={reduceMotion ? undefined : { opacity: 0, scale: 0.94 }}
-                      transition={{
-                        duration: 0.45,
-                        delay: Math.min(index * 0.05, 0.25),
-                        ease: FLUID_EASE,
-                      }}
-                      className="group relative flex w-[86vw] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[#dce3ee] bg-white transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:border-[#1a73e8]/60 hover:shadow-[0_24px_54px_-24px_rgba(17,19,24,0.24)] sm:w-[420px] lg:w-[440px]"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => onSelectProject(project)}
-                        aria-label={`Inspect ${project.title} case study`}
-                        className={cn(
-                          'relative block w-full overflow-hidden border-b border-[#e2e8f0] text-left',
-                          FOCUS_RING
-                        )}
-                      >
-                        {project.screenshot ? (
-                          <div className="relative aspect-[16/10] w-full bg-[#f1f4f9] p-2.5">
-                            <Image
-                              src={project.screenshot}
-                              alt={`${project.title} screenshot`}
-                              width={960}
-                              height={600}
-                              sizes="(min-width: 1024px) 440px, 86vw"
-                              className="h-full w-full rounded-lg border border-[#111318]/10 object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.035]"
-                            />
-                            <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-[#111318]/90 px-3 py-1 font-mono text-[11px] font-medium text-white shadow-md transition-transform duration-300 group-hover:scale-105">
-                              <span>Expand Case Study</span>
-                              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                            </span>
-                          </div>
-                        ) : (
-                          <div className="relative flex aspect-[16/10] w-full flex-col justify-between bg-[#0e1420] p-5 text-[#f8fafc]">
-                            <div className="flex items-center justify-between font-mono text-xs text-[#8ab4f8]">
-                              <span>ML PIPELINE</span>
-                              <span>{project.year}</span>
-                            </div>
-                            <div>
-                              <div className="font-display text-2xl font-black tracking-[-0.03em] text-white">
-                                {project.headlineMetric.split(' · ')[0]}
-                              </div>
-                              <div className="mt-1 font-mono text-xs text-[#cbd5e1]">
-                                {project.headlineMetric.split(' · ')[1] ?? project.context}
-                              </div>
-                            </div>
-                            <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-[11px] font-medium text-white">
-                              <span>Expand Case Study</span>
-                              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                            </span>
-                          </div>
-                        )}
-                      </button>
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => stepArrow('next')}
+                aria-label="Scroll archive forward"
+                className={cn(
+                  'inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#cbd5e1] bg-white text-[#111318] transition-all duration-200 hover:translate-x-0.5 hover:border-[#1a73e8] hover:text-[#1967d2]',
+                  FOCUS_RING
+                )}
+              >
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
 
-                      <div className="flex flex-1 flex-col p-5">
-                        <div className="flex items-center justify-between gap-2 font-mono text-xs">
-                          <span className="font-semibold text-[#b3261e]">
-                            {String(index + 1).padStart(2, '0')} · {project.context ?? project.year}
-                          </span>
-                          <span className="font-semibold text-[#1967d2]">
-                            {project.headlineMetric.split(' · ')[0]}
-                          </span>
-                        </div>
+        {/* Desktop Scroll-Driven Horizontal Track */}
+        {pinnedMode ? (
+          <div ref={desktopViewportRef} className="relative w-full overflow-hidden py-2">
+            <AnimatePresence mode="wait" initial={false}>
+              {activeTab === 'projects' ? (
+                <motion.div
+                  key="desktop-projects-track"
+                  ref={projectsTrackRef}
+                  style={{ x: projectsX }}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.3, ease: FLUID_EASE }}
+                  className="flex w-max gap-5 will-change-transform"
+                >
+                  {projects.map(renderProjectCard)}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="desktop-awards-track"
+                  ref={awardsTrackRef}
+                  style={{ x: awardsX }}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.3, ease: FLUID_EASE }}
+                  className="flex w-max gap-5 will-change-transform"
+                >
+                  {awards.map(renderAwardCard)}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        ) : (
+          /* Mobile / Tablet & Reduced-Motion Native Horizontal Swipe Rail */
+          <div
+            ref={mobileRailRef}
+            className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 sm:-mx-6 sm:px-6"
+          >
+            {activeTab === 'projects'
+              ? projects.map(renderProjectCard)
+              : awards.map(renderAwardCard)}
+          </div>
+        )}
 
-                        <h3 className="mt-2 font-display text-xl font-extrabold tracking-[-0.025em] text-[#111318]">
-                          {project.title}
-                        </h3>
-                        <p className="mt-0.5 text-sm font-medium text-[#525866]">
-                          {project.subtitle}
-                        </p>
-
-                        <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[#525866]">
-                          {project.description}
-                        </p>
-
-                        {project.tags && project.tags.length > 0 && (
-                          <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Methods">
-                            {project.tags.map((tag) => (
-                              <li
-                                key={tag}
-                                className="rounded-md border border-[#dce3ee] bg-[#f1f4f9] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#111318]"
-                              >
-                                {tag}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-
-                        <div className="mt-auto flex items-center justify-between gap-3 border-t border-[#e2e8f0] pt-4 mt-5">
-                          <button
-                            type="button"
-                            onClick={() => onSelectProject(project)}
-                            className={cn(
-                              'inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#d93025] px-4 text-xs font-semibold tracking-[0.04em] text-white uppercase transition-all duration-200 hover:bg-[#b3261e]',
-                              FOCUS_RING
-                            )}
-                          >
-                            <span>Details</span>
-                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-
-                          <div className="flex items-center gap-3">
-                            <a
-                              href={project.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={cn(
-                                'inline-flex min-h-[40px] items-center gap-1 font-mono text-xs font-semibold text-[#1967d2] transition-colors hover:text-[#111318]',
-                                FOCUS_RING
-                              )}
-                            >
-                              <span>{project.category === 'ml' ? 'Repo' : 'Live'}</span>
-                              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                            </a>
-
-                            {project.repoUrl && project.repoUrl !== project.url && (
-                              <a
-                                href={project.repoUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={`${project.title} GitHub repository`}
-                                className={cn(
-                                  'inline-flex min-h-[40px] items-center gap-1 font-mono text-xs font-medium text-[#525866] transition-colors hover:text-[#111318]',
-                                  FOCUS_RING
-                                )}
-                              >
-                                <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>Code</span>
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </motion.article>
-                  ))}
-                </AnimatePresence>
-              </div>
-
-              {/* Live horizontal archive rail progress meter */}
-              <div className="mt-4 flex items-center gap-4 font-mono text-xs text-[#525866]">
-                <span className="shrink-0">
-                  {String(filteredProjects.length).padStart(2, '0')} ITEMS
-                </span>
-                <div className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-[#e2e8f0]">
-                  <div
-                    className="h-full rounded-full bg-[#d93025] transition-transform duration-150 ease-out"
-                    style={{
-                      width: '32%',
-                      transform: `translateX(${railProgress * 212}%)`,
-                    }}
-                  />
-                </div>
-                <span className="hidden shrink-0 sm:inline">DRAG OR ARROWS TO BROWSE</span>
-              </div>
-            </motion.div>
-          ) : (
-            /* TAB 2: AWARDS */
-            <motion.div
-              key="archive-awards"
-              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? undefined : { opacity: 0, y: -14 }}
-              transition={{ duration: 0.36, ease: FLUID_EASE }}
-              className="mt-8 space-y-10"
-            >
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                {featuredAwards.map((award, idx) => {
-                  const rank = FEATURED_AWARD_RANKS[award.id] ?? {
-                    badge: award.year,
-                    accent: 'blue',
-                  };
-                  return (
-                    <motion.div
-                      key={award.id}
-                      initial={reduceMotion ? false : { opacity: 0, y: 22 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.45, delay: idx * 0.07, ease: FLUID_EASE }}
-                      className="flex flex-col justify-between rounded-2xl border border-[#dce3ee] bg-[#f8fafc] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#1a73e8]/55"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <span
-                          className={cn(
-                            'font-display text-4xl leading-none font-black tracking-[-0.04em]',
-                            rank.accent === 'red' ? 'text-[#d93025]' : 'text-[#1a73e8]'
-                          )}
-                        >
-                          {rank.badge}
-                        </span>
-                        <span className="font-mono text-xs font-semibold text-[#525866]">
-                          {award.month ? `${award.month} ${award.year}` : award.year}
-                        </span>
-                      </div>
-
-                      <div className="mt-6">
-                        <h3 className="font-display text-lg leading-snug font-bold text-[#111318]">
-                          {award.title}
-                        </h3>
-                        <p className="mt-1.5 font-mono text-xs text-[#525866]">{award.issuer}</p>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-
-              <div className="rounded-2xl border border-[#e2e8f0] bg-white">
-                <div className="flex items-center justify-between border-b border-[#e2e8f0] px-5 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[#525866]">
-                  <span>Additional Honors &amp; Scholarships</span>
-                  <span>2022 - 2026</span>
-                </div>
-                <ol className="divide-y divide-[#e2e8f0]">
-                  {restAwards.map((award) => (
-                    <li
-                      key={award.id}
-                      className="grid grid-cols-1 gap-1 px-5 py-4 transition-colors hover:bg-[#f8fafc] sm:grid-cols-[96px_1fr_auto] sm:items-baseline sm:gap-4"
-                    >
-                      <span className="font-mono text-xs font-semibold text-[#1967d2]">
-                        {award.month ? `${award.year} · ${award.month}` : award.year}
-                      </span>
-                      <span className="text-sm font-semibold text-[#111318]">{award.title}</span>
-                      <span className="font-mono text-xs text-[#525866]">{award.issuer}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-
-              <p className="flex items-center gap-2 font-mono text-xs text-[#525866]">
-                <Camera className="h-3.5 w-3.5 shrink-0 text-[#1a73e8]" aria-hidden="true" />
-                <span>
-                  Award ceremony and certificate photos can be dropped into the Moments gallery below at any time.
-                </span>
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Live Archive Sequence Progress Meter */}
+        <div className="mt-5 flex items-center gap-4 text-xs font-semibold text-[#525866]">
+          <span className="shrink-0 text-[#111318]">
+            {activeTab === 'projects'
+              ? `PROJECTS · ${String(projects.length).padStart(2, '0')} ITEMS`
+              : `AWARDS · ${String(awards.length).padStart(2, '0')} HONORS`}
+          </span>
+          <div className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-[#e2e8f0]">
+            <div
+              className="h-full rounded-full bg-[#d93025] transition-all duration-150 ease-out"
+              style={{
+                width: pinnedMode ? `${Math.max(12, Math.round(phaseProgress * 100))}%` : '40%',
+              }}
+            />
+          </div>
+          <span className="hidden shrink-0 sm:inline">
+            {activeTab === 'projects'
+              ? 'SCROLL RIGHT -> NEXT: AWARDS'
+              : 'END OF ARCHIVE · CONTINUE SCROLLING'}
+          </span>
+        </div>
       </div>
     </section>
   );

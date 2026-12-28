@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Camera } from 'lucide-react';
 import type {
   EducationEntry,
   ExperienceEntry,
@@ -25,6 +26,64 @@ const FOCUS_RING =
 const TAB_SPRING = { type: 'spring', stiffness: 380, damping: 32, mass: 0.78 } as const;
 const FLUID_EASE = [0.16, 1, 0.3, 1] as const;
 
+function DarkPhotoFrame({
+  photoSrc,
+  slotFilename,
+  label,
+  tone = 'blue',
+  className,
+}: {
+  photoSrc?: string;
+  slotFilename?: string;
+  label: string;
+  tone?: 'blue' | 'red';
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        'relative overflow-hidden rounded-xl border border-white/12',
+        tone === 'red'
+          ? 'bg-gradient-to-br from-[#231015] via-[#130d15] to-[#0b0e17]'
+          : 'bg-gradient-to-br from-[#0e1d36] via-[#0d1424] to-[#0b0e17]',
+        className
+      )}
+    >
+      {photoSrc ? (
+        <Image
+          src={photoSrc}
+          alt={label}
+          width={640}
+          height={420}
+          className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+        />
+      ) : (
+        <div className="flex h-full w-full flex-col justify-between p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold tracking-[0.04em]',
+                tone === 'red'
+                  ? 'border-[#f28b82]/35 bg-[#d93025]/15 text-[#f6aea9]'
+                  : 'border-[#8ab4f8]/35 bg-[#1a73e8]/15 text-[#93c5fd]'
+              )}
+            >
+              <Camera className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>Photo Slot</span>
+            </span>
+          </div>
+          <div className="mt-2">
+            <div className="truncate font-display text-xs font-bold text-ink">{label}</div>
+            {slotFilename && (
+              <div className="mt-0.5 truncate text-[11px] text-ink-muted">{slotFilename}</div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function CredentialsBand({
   education,
   experience,
@@ -39,7 +98,7 @@ export function CredentialsBand({
 
   return (
     <div className="space-y-16 pb-10 sm:space-y-20 sm:pb-16">
-      {/* Row 1: Asymmetric 2-column Education + Experience with staggered fluid reveals */}
+      {/* Row 1: Asymmetric 2-column Education + Experience with embedded photo frames */}
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
         {/* Education (left 5 cols) */}
         <section
@@ -60,7 +119,7 @@ export function CredentialsBand({
             >
               Education
             </h2>
-            <span className="font-mono text-xs text-ink-muted">n = {education.length}</span>
+            <span className="text-xs font-medium text-ink-muted">n = {education.length}</span>
           </motion.header>
 
           <ol className="space-y-4">
@@ -71,36 +130,50 @@ export function CredentialsBand({
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, amount: 0.25 }}
                 transition={{ duration: 0.6, delay: idx * 0.08, ease: FLUID_EASE }}
-                className="rounded-2xl border border-line bg-[#0e131e]/95 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong"
+                className="group overflow-hidden rounded-2xl border border-line bg-[#0e131e]/95 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong sm:p-5"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-baseline gap-2.5">
-                    <span className="font-mono text-xs font-semibold text-accent-red">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <h3 className="font-display text-base font-bold text-ink">{entry.school}</h3>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-[120px_1fr] sm:items-stretch">
+                  <DarkPhotoFrame
+                    photoSrc={entry.photoSrc}
+                    slotFilename={entry.slotFilename}
+                    label={entry.school}
+                    tone={idx === 0 ? 'blue' : 'red'}
+                    className="h-28 w-full sm:h-auto sm:min-h-[118px]"
+                  />
+
+                  <div className="min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-xs font-bold text-accent-red">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <h3 className="font-display text-base font-bold text-ink">
+                          {entry.school}
+                        </h3>
+                      </div>
+                      <span className="shrink-0 text-xs font-medium text-ink-muted">
+                        {entry.start.split(' ').pop()} - {entry.end.split(' ').pop()}
+                      </span>
+                    </div>
+
+                    <p className="mt-1 text-sm text-ink-soft">{entry.program}</p>
+
+                    <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <span className="font-display text-2xl font-black tracking-[-0.03em] text-accent">
+                        {entry.score.value}
+                      </span>
+                      <span className="text-xs text-ink-muted">
+                        {entry.score.scale} · {entry.score.label}
+                      </span>
+                    </div>
+
+                    {entry.notes.length > 0 && (
+                      <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+                        {entry.notes.join(' ')}
+                      </p>
+                    )}
                   </div>
-                  <span className="shrink-0 font-mono text-xs text-ink-muted">
-                    {entry.start.split(' ').pop()} - {entry.end.split(' ').pop()}
-                  </span>
                 </div>
-
-                <p className="mt-1.5 pl-7 text-sm text-ink-soft">{entry.program}</p>
-
-                <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 pl-7">
-                  <span className="font-display text-2xl font-black tracking-[-0.03em] text-accent">
-                    {entry.score.value}
-                  </span>
-                  <span className="font-mono text-xs text-ink-muted">
-                    {entry.score.scale} · {entry.score.label}
-                  </span>
-                </div>
-
-                {entry.notes.length > 0 && (
-                  <p className="mt-2.5 pl-7 text-xs leading-relaxed text-ink-muted">
-                    {entry.notes.join(' ')}
-                  </p>
-                )}
               </motion.li>
             ))}
           </ol>
@@ -125,7 +198,7 @@ export function CredentialsBand({
             >
               Experience
             </h2>
-            <span className="font-mono text-xs text-ink-muted">n = {experience.length}</span>
+            <span className="text-xs font-medium text-ink-muted">n = {experience.length}</span>
           </motion.header>
 
           <ol className="space-y-4">
@@ -136,54 +209,66 @@ export function CredentialsBand({
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.6, delay: idx * 0.08, ease: FLUID_EASE }}
-                className="rounded-2xl border border-line bg-[#0e131e]/95 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong"
+                className="group overflow-hidden rounded-2xl border border-line bg-[#0e131e]/95 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong sm:p-5"
               >
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                  <div className="flex items-baseline gap-2.5">
-                    <span className="font-mono text-xs font-semibold text-accent">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <h3 className="font-display text-base font-bold text-ink">{entry.role}</h3>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-[132px_1fr] sm:items-stretch">
+                  <DarkPhotoFrame
+                    photoSrc={entry.photoSrc}
+                    slotFilename={entry.slotFilename}
+                    label={entry.role.split(',')[0]}
+                    tone={idx === 0 ? 'blue' : 'red'}
+                    className="h-28 w-full sm:h-auto sm:min-h-[112px]"
+                  />
+
+                  <div className="min-w-0">
+                    <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-xs font-bold text-accent">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <h3 className="font-display text-base font-bold text-ink">{entry.role}</h3>
+                      </div>
+                      <span className="shrink-0 text-xs font-medium text-ink-muted">
+                        {entry.start} - {entry.end}
+                      </span>
+                    </div>
+
+                    <p className="mt-1 text-xs font-medium text-ink-soft">{entry.org}</p>
+
+                    <ul className="mt-2 space-y-1 text-sm leading-relaxed text-ink-muted">
+                      {entry.summary.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+
+                    {entry.links && entry.links.length > 0 && (
+                      <div className="mt-2.5 flex flex-wrap gap-3">
+                        {entry.links.map((link) => (
+                          <a
+                            key={link.url}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={cn(
+                              'inline-flex items-center gap-1 text-xs font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-ink',
+                              FOCUS_RING
+                            )}
+                          >
+                            <span>{link.label}</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <span className="pl-7 font-mono text-xs text-ink-muted sm:pl-0">
-                    {entry.start} - {entry.end}
-                  </span>
                 </div>
-
-                <p className="mt-1 pl-7 text-xs font-medium text-ink-soft">{entry.org}</p>
-
-                <ul className="mt-2.5 space-y-1 pl-7 text-sm leading-relaxed text-ink-muted">
-                  {entry.summary.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-
-                {entry.links && entry.links.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-3 pl-7">
-                    {entry.links.map((link) => (
-                      <a
-                        key={link.url}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={cn(
-                          'inline-flex items-center gap-1 font-mono text-xs font-medium text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-ink',
-                          FOCUS_RING
-                        )}
-                      >
-                        <span>{link.label}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    ))}
-                  </div>
-                )}
               </motion.li>
             ))}
           </ol>
         </section>
       </div>
 
-      {/* Row 2: Tabbed Organizations & Volunteer Switcher with AnimatePresence */}
+      {/* Row 2: Tabbed Organizations & Volunteer Switcher with visual photo headers */}
       <motion.section
         id="organizations"
         aria-labelledby="orgs-volunteer-heading"
@@ -229,7 +314,7 @@ export function CredentialsBand({
                     aria-selected={selected}
                     onClick={() => onTabChange(tab.id)}
                     className={cn(
-                      'relative inline-flex min-h-[40px] items-center rounded-full px-4 font-mono text-xs font-medium transition-colors',
+                      'relative inline-flex min-h-[40px] items-center rounded-full px-4 text-xs font-semibold transition-colors',
                       selected ? 'text-white' : 'text-ink-muted hover:text-ink',
                       FOCUS_RING
                     )}
@@ -260,14 +345,22 @@ export function CredentialsBand({
               transition={{ duration: 0.34, ease: FLUID_EASE }}
               className="grid grid-cols-1 gap-5 lg:grid-cols-3"
             >
-              {organizations.map((group) => (
+              {organizations.map((group, idx) => (
                 <div
                   key={group.id}
-                  className="flex flex-col rounded-2xl border border-line bg-[#111623] p-5 transition-colors hover:border-line-strong"
+                  className="group flex flex-col rounded-2xl border border-line bg-[#111623] p-5 transition-colors hover:border-line-strong"
                 >
+                  <DarkPhotoFrame
+                    photoSrc={group.photoSrc}
+                    slotFilename={group.slotFilename}
+                    label={group.name}
+                    tone={idx === 1 ? 'red' : 'blue'}
+                    className="mb-4 h-36 w-full"
+                  />
+
                   <div className="mb-3 border-b border-line pb-3">
                     <h3 className="font-display text-base font-bold text-ink">{group.name}</h3>
-                    <p className="mt-0.5 font-mono text-xs text-ink-muted">
+                    <p className="mt-0.5 text-xs text-ink-muted">
                       {group.place} · {group.span}
                     </p>
                   </div>
@@ -276,7 +369,7 @@ export function CredentialsBand({
                     {group.roles.map((role) => (
                       <li key={`${group.id}-${role.title}`}>
                         <div className="text-sm font-semibold text-ink">{role.title}</div>
-                        <div className="mt-0.5 font-mono text-xs text-accent">
+                        <div className="mt-0.5 text-xs font-medium text-accent">
                           {role.start} - {role.end}
                         </div>
                         <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
@@ -298,28 +391,38 @@ export function CredentialsBand({
               className="space-y-6"
             >
               {featuredVolunteer && (
-                <div className="rounded-2xl border border-[#8ab4f8]/30 bg-[#101c31] p-5 sm:p-6">
-                  <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                    <div>
-                      <h3 className="font-display text-lg font-bold text-ink">
-                        {featuredVolunteer.event}
-                      </h3>
-                      <p className="mt-0.5 text-sm font-medium text-accent">
-                        {featuredVolunteer.role} · {featuredVolunteer.org}
-                      </p>
+                <div className="group grid grid-cols-1 gap-5 rounded-2xl border border-[#8ab4f8]/30 bg-[#101c31] p-5 sm:p-6 lg:grid-cols-[260px_1fr] lg:items-center">
+                  <DarkPhotoFrame
+                    photoSrc={featuredVolunteer.photoSrc}
+                    slotFilename={featuredVolunteer.slotFilename}
+                    label="BaktiChampions Movement"
+                    tone="red"
+                    className="h-44 w-full"
+                  />
+
+                  <div>
+                    <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                      <div>
+                        <h3 className="font-display text-lg font-bold text-ink">
+                          {featuredVolunteer.event}
+                        </h3>
+                        <p className="mt-0.5 text-sm font-medium text-accent">
+                          {featuredVolunteer.role} · {featuredVolunteer.org}
+                        </p>
+                      </div>
+                      <span className="text-xs font-medium text-ink-soft">
+                        {featuredVolunteer.start} - {featuredVolunteer.end}
+                      </span>
                     </div>
-                    <span className="font-mono text-xs text-ink-soft">
-                      {featuredVolunteer.start} - {featuredVolunteer.end}
-                    </span>
+                    <ul className="mt-4 grid grid-cols-1 gap-2.5 text-sm leading-relaxed text-ink-soft sm:grid-cols-2">
+                      {featuredVolunteer.summary.map((line) => (
+                        <li key={line} className="flex gap-2">
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-red" />
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <ul className="mt-4 grid grid-cols-1 gap-2.5 text-sm leading-relaxed text-ink-soft sm:grid-cols-2">
-                    {featuredVolunteer.summary.map((line) => (
-                      <li key={line} className="flex gap-2">
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-red" />
-                        <span>{line}</span>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
               )}
 
@@ -329,7 +432,7 @@ export function CredentialsBand({
                     key={entry.id}
                     className="rounded-xl border border-line bg-[#111623] p-4 transition-colors hover:border-line-strong"
                   >
-                    <div className="font-mono text-xs text-ink-muted">
+                    <div className="text-xs text-ink-muted">
                       {entry.start} - {entry.end}
                     </div>
                     <h4 className="mt-1.5 font-display text-sm font-bold text-ink">

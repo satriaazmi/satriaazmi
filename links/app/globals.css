@@ -27,6 +27,8 @@
   --surface-raised: rgba(15, 19, 28, 0.88);
   --surface-nav: rgba(11, 14, 21, 0.96);
 
+  --font-ibm-plex-mono: var(--font-figtree);
+
   /* Compact-to-fullscreen dark sheet entrance scale */
   --sheet-max-inset: 13%;
   --sheet-max-radius: 32px;
@@ -77,7 +79,7 @@
   --color-surface-nav: var(--surface-nav);
   --font-sans: var(--font-figtree);
   --font-display: var(--font-inter);
-  --font-mono: var(--font-ibm-plex-mono);
+  --font-mono: var(--font-figtree);
 }
 
 @layer base {
@@ -90,6 +92,7 @@
     background: #ffffff;
     color: #111318;
     font-family: var(--font-figtree), system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
   }
 
   a[href],

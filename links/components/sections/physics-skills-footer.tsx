@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowUp, Check, Copy, Download, RotateCcw } from 'lucide-react';
+import { ArrowUp, Check, Copy, Download, Shuffle } from 'lucide-react';
 import { ProfileIcon } from '@/components/profile-icon';
 import type { TechToken } from '@/lib/moments-data';
 import type { ProfileLink } from '@/lib/site-data';
@@ -26,6 +26,7 @@ interface Body {
   r: number;
   angle: number;
   vAngle: number;
+  phase: number;
 }
 
 const FOCUS_RING =
@@ -45,8 +46,7 @@ export function PhysicsSkillsFooter({
 }: PhysicsSkillsFooterProps) {
   const [copied, setCopied] = useState(false);
   const [selectedToken, setSelectedToken] = useState<TechToken | null>(null);
-  const [dropTrigger, setDropTrigger] = useState(0);
-  const [hasEntered, setHasEntered] = useState(false);
+  const [shuffleTrigger, setShuffleTrigger] = useState(0);
 
   const reduceMotion = useReducedMotion();
   const arenaRef = useRef<HTMLDivElement | null>(null);
@@ -62,7 +62,6 @@ export function PhysicsSkillsFooter({
     lastY: number;
     lastTime: number;
   } | null>(null);
-  const awakeRef = useRef(true);
 
   const socialLinks = profiles.filter((p) => p.id !== 'email');
 
@@ -88,67 +87,57 @@ export function PhysicsSkillsFooter({
     }
   };
 
-  // Trigger initial gravity drop when the arena enters the viewport
-  useEffect(() => {
-    const arena = arenaRef.current;
-    if (!arena || reduceMotion) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setHasEntered(true);
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      { threshold: 0.18 }
-    );
-    observer.observe(arena);
-    return () => observer.disconnect();
-  }, [reduceMotion]);
-
-  const initBodies = useCallback(
-    (width: number) => {
+  const initFloatingBodies = useCallback(
+    (width: number, height: number) => {
       const compact = width < 640;
       const radius = compact ? 27 : 37;
-      const cols = Math.max(4, Math.min(6, Math.floor((width - 28) / (radius * 2.15))));
-      const spacing = (width - 28) / cols;
+      const topSafe = compact ? 108 : 74;
+      const bottomSafe = 18;
+      const usableH = Math.max(radius * 2.4, height - topSafe - bottomSafe);
+      const cols = compact ? 4 : 6;
+      const rows = Math.ceil(tokens.length / cols);
+      const stepX = (width - radius * 2 - 24) / Math.max(1, cols - 1);
+      const stepY = rows > 1 ? (usableH - radius * 2) / (rows - 1) : 0;
 
       bodiesRef.current = tokens.map((_, i) => {
         const col = i % cols;
         const row = Math.floor(i / cols);
-        const jitterX = (((i * 37) % 15) - 7) * 1.4;
-        const jitterVx = (((i * 53) % 13) - 6) * 0.35;
+        const angleRad = ((i * 137.5) % 360) * (Math.PI / 180);
+        const speed = 0.42 + (i % 4) * 0.14;
+        const jitterX = (((i * 29) % 15) - 7) * 1.8;
+        const jitterY = (((i * 43) % 15) - 7) * 1.6;
         return {
-          x: Math.min(width - radius - 10, Math.max(radius + 10, 14 + spacing * (col + 0.5) + jitterX)),
-          y: -radius - row * (radius * 2.5) - (i % 3) * 18,
-          vx: jitterVx,
-          vy: 1.5 + (i % 4) * 0.65,
+          x: Math.min(
+            width - radius - 12,
+            Math.max(radius + 12, 12 + radius + col * stepX + jitterX)
+          ),
+          y: Math.min(
+            height - radius - bottomSafe,
+            Math.max(topSafe + radius, topSafe + radius + row * stepY + jitterY)
+          ),
+          vx: Math.cos(angleRad) * speed,
+          vy: Math.sin(angleRad) * speed,
           r: radius,
-          angle: (((i * 29) % 24) - 12) * 0.8,
-          vAngle: (((i * 17) % 9) - 4) * 0.25,
+          angle: (((i * 31) % 20) - 10) * 0.8,
+          vAngle: (((i * 19) % 7) - 3) * 0.08,
+          phase: i * 0.75,
         };
       });
-      awakeRef.current = true;
     },
     [tokens]
   );
 
+  // Zero-gravity floating constellation physics: weightless drift, soft harmonic buoyancy, elastic collisions
   useEffect(() => {
-    if (reduceMotion || !hasEntered) return;
+    if (reduceMotion) return;
     const arena = arenaRef.current;
     if (!arena) return;
 
     let width = arena.clientWidth;
     let height = arena.clientHeight;
-    initBodies(width);
+    initFloatingBodies(width, height);
 
-    const GRAVITY = 0.52;
-    const BOUNCE = 0.56;
-    const FRICTION = 0.992;
-    const TOP_SAFE = 62;
+    let tick = 0;
 
     const applyTransforms = () => {
       const bodies = bodiesRef.current;
@@ -168,142 +157,119 @@ export function PhysicsSkillsFooter({
         return;
       }
 
+      tick += 0.016;
       const bodies = bodiesRef.current;
       const drag = dragRef.current;
-      let totalEnergy = 0;
+      const compact = width < 640;
+      const topSafe = compact ? 104 : 70;
+      const margin = 12;
 
-      if (awakeRef.current || drag !== null) {
-        for (let i = 0; i < bodies.length; i++) {
-          const b = bodies[i];
-          if (drag && drag.index === i) {
-            totalEnergy += 10;
-            continue;
-          }
+      for (let i = 0; i < bodies.length; i++) {
+        const b = bodies[i];
+        if (drag && drag.index === i) continue;
 
-          b.vy += GRAVITY;
-          b.vx *= FRICTION;
-          b.vy *= FRICTION;
-          b.x += b.vx;
-          b.y += b.vy;
-          b.angle += b.vAngle;
-          b.vAngle *= 0.97;
+        // Gentle zero-gravity harmonic buoyancy drift
+        b.vx += Math.cos(tick * 0.7 + b.phase) * 0.0045;
+        b.vy += Math.sin(tick * 0.85 + b.phase * 1.3) * 0.0045;
 
-          // Floor
-          if (b.y + b.r > height - 12) {
-            b.y = height - 12 - b.r;
-            if (Math.abs(b.vy) > 0.7) {
-              b.vy = -b.vy * BOUNCE;
-            } else {
-              b.vy = 0;
-            }
-            b.vx *= 0.92;
-            b.vAngle = b.vx * 0.45;
-          }
-
-          // Ceiling once inside the arena
-          if (b.y - b.r < TOP_SAFE && b.vy < 0) {
-            b.y = TOP_SAFE + b.r;
-            b.vy = -b.vy * BOUNCE;
-          }
-
-          // Left & right walls
-          if (b.x - b.r < 12) {
-            b.x = 12 + b.r;
-            b.vx = Math.abs(b.vx) * BOUNCE;
-          } else if (b.x + b.r > width - 12) {
-            b.x = width - 12 - b.r;
-            b.vx = -Math.abs(b.vx) * BOUNCE;
-          }
+        // Smooth speed regulation so tokens keep floating serenely even after hard tosses
+        const speed = Math.hypot(b.vx, b.vy);
+        if (speed > 1.35) {
+          b.vx *= 0.965;
+          b.vy *= 0.965;
+        } else if (speed < 0.24) {
+          const boost = 0.28 / Math.max(0.05, speed);
+          b.vx *= boost;
+          b.vy *= boost;
         }
 
-        // Pairwise elastic circle collisions (5 solver passes for clean multi-row stacking)
-        for (let pass = 0; pass < 5; pass++) {
-          for (let i = 0; i < bodies.length; i++) {
-            for (let j = i + 1; j < bodies.length; j++) {
-              const a = bodies[i];
-              const b = bodies[j];
-              const dx = b.x - a.x;
-              const dy = b.y - a.y;
-              const distSq = dx * dx + dy * dy;
-              const minDist = a.r + b.r + 3;
+        b.x += b.vx;
+        b.y += b.vy;
+        b.angle += b.vAngle;
+        if (Math.abs(b.angle) > 14) b.vAngle *= -0.92;
 
-              if (distSq < minDist * minDist) {
-                const dist = Math.max(0.5, Math.sqrt(distSq));
-                let nx = dx / dist;
-                let ny = dy / dist;
-                // Break horizontal deadlock so tight viewports pile upward cleanly into 2 rows
-                if (Math.abs(ny) < 0.15) {
-                  ny = i % 2 === 0 ? -0.45 : 0.45;
-                  const len = Math.hypot(nx, ny);
-                  nx /= len;
-                  ny /= len;
-                }
-                const overlap = (minDist - dist) * 0.55;
+        // Elastic arena walls
+        if (b.x - b.r < margin) {
+          b.x = margin + b.r;
+          b.vx = Math.abs(b.vx) * 0.94;
+        } else if (b.x + b.r > width - margin) {
+          b.x = width - margin - b.r;
+          b.vx = -Math.abs(b.vx) * 0.94;
+        }
 
-                const aDragged = drag && drag.index === i;
-                const bDragged = drag && drag.index === j;
+        if (b.y - b.r < topSafe) {
+          b.y = topSafe + b.r;
+          b.vy = Math.abs(b.vy) * 0.94;
+        } else if (b.y + b.r > height - margin) {
+          b.y = height - margin - b.r;
+          b.vy = -Math.abs(b.vy) * 0.94;
+        }
+      }
 
+      // Crisp elastic pairwise circle-circle collisions (4 passes, zero overlap)
+      for (let pass = 0; pass < 4; pass++) {
+        for (let i = 0; i < bodies.length; i++) {
+          for (let j = i + 1; j < bodies.length; j++) {
+            const a = bodies[i];
+            const b = bodies[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const distSq = dx * dx + dy * dy;
+            const minDist = a.r + b.r + 6;
+
+            if (distSq < minDist * minDist) {
+              const dist = Math.max(0.5, Math.sqrt(distSq));
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const overlap = (minDist - dist) * 0.52;
+
+              const aDragged = drag && drag.index === i;
+              const bDragged = drag && drag.index === j;
+
+              if (!aDragged) {
+                a.x -= nx * overlap;
+                a.y -= ny * overlap;
+              }
+              if (!bDragged) {
+                b.x += nx * overlap;
+                b.y += ny * overlap;
+              }
+
+              const rvx = b.vx - a.vx;
+              const rvy = b.vy - a.vy;
+              const velAlongNormal = rvx * nx + rvy * ny;
+              if (velAlongNormal < 0) {
+                const impulse = -1.92 * velAlongNormal * 0.5;
                 if (!aDragged) {
-                  a.x -= nx * overlap;
-                  a.y -= ny * overlap;
+                  a.vx -= impulse * nx;
+                  a.vy -= impulse * ny;
                 }
                 if (!bDragged) {
-                  b.x += nx * overlap;
-                  b.y += ny * overlap;
-                }
-
-                const rvx = b.vx - a.vx;
-                const rvy = b.vy - a.vy;
-                const velAlongNormal = rvx * nx + rvy * ny;
-                if (velAlongNormal < 0) {
-                  const impulse = -(1 + BOUNCE) * velAlongNormal * 0.5;
-                  if (!aDragged) {
-                    a.vx -= impulse * nx;
-                    a.vy -= impulse * ny;
-                  }
-                  if (!bDragged) {
-                    b.vx += impulse * nx;
-                    b.vy += impulse * ny;
-                  }
+                  b.vx += impulse * nx;
+                  b.vy += impulse * ny;
                 }
               }
             }
           }
         }
-
-        for (let i = 0; i < bodies.length; i++) {
-          const b = bodies[i];
-          totalEnergy += Math.abs(b.vx) + Math.abs(b.vy);
-        }
-
-        applyTransforms();
-        if (drag === null && totalEnergy < 0.35 && bodies.every((b) => b.y > TOP_SAFE)) {
-          awakeRef.current = false;
-        }
       }
 
+      applyTransforms();
       rafRef.current = window.requestAnimationFrame(step);
     };
 
     const onResize = () => {
       if (!arenaRef.current) return;
-      const nextWidth = arenaRef.current.clientWidth;
-      const nextHeight = arenaRef.current.clientHeight;
-      if (Math.abs(nextWidth - width) > 80) {
-        width = nextWidth;
-        height = nextHeight;
-        initBodies(width);
+      const nextW = arenaRef.current.clientWidth;
+      const nextH = arenaRef.current.clientHeight;
+      if (Math.abs(nextW - width) > 80) {
+        width = nextW;
+        height = nextH;
+        initFloatingBodies(width, height);
         return;
       }
-      width = nextWidth;
-      height = nextHeight;
-      const nextR = width < 640 ? 27 : 37;
-      bodiesRef.current.forEach((b) => {
-        b.r = nextR;
-        b.x = Math.min(width - nextR - 12, Math.max(nextR + 12, b.x));
-        b.y = Math.min(height - nextR - 12, b.y);
-      });
-      awakeRef.current = true;
+      width = nextW;
+      height = nextH;
     };
 
     window.addEventListener('resize', onResize);
@@ -313,7 +279,20 @@ export function PhysicsSkillsFooter({
       window.removeEventListener('resize', onResize);
       if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     };
-  }, [reduceMotion, hasEntered, dropTrigger, initBodies]);
+  }, [reduceMotion, shuffleTrigger, initFloatingBodies]);
+
+  const handleShuffle = () => {
+    if (bodiesRef.current.length === 0) {
+      setShuffleTrigger((n) => n + 1);
+      return;
+    }
+    bodiesRef.current.forEach((b, i) => {
+      const ang = ((i * 71 + shuffleTrigger * 43) % 360) * (Math.PI / 180);
+      b.vx = Math.cos(ang) * 4.2;
+      b.vy = Math.sin(ang) * 4.2;
+    });
+    setShuffleTrigger((n) => n + 1);
+  };
 
   const handlePointerDown = (index: number, e: React.PointerEvent<HTMLButtonElement>) => {
     if (reduceMotion) return;
@@ -337,7 +316,6 @@ export function PhysicsSkillsFooter({
     };
     body.vx = 0;
     body.vy = 0;
-    awakeRef.current = true;
     setSelectedToken(tokens[index]);
   };
 
@@ -353,10 +331,10 @@ export function PhysicsSkillsFooter({
     const now = e.timeStamp;
     const dt = Math.max(8, now - drag.lastTime);
 
-    body.vx = Math.max(-18, Math.min(18, ((px - drag.lastX) / dt) * 16));
-    body.vy = Math.max(-18, Math.min(18, ((py - drag.lastY) / dt) * 16));
+    body.vx = Math.max(-14, Math.min(14, ((px - drag.lastX) / dt) * 16));
+    body.vy = Math.max(-14, Math.min(14, ((py - drag.lastY) / dt) * 16));
     body.x = Math.min(rect.width - body.r - 12, Math.max(body.r + 12, px + drag.offsetX));
-    body.y = Math.min(rect.height - body.r - 12, Math.max(64 + body.r, py + drag.offsetY));
+    body.y = Math.min(rect.height - body.r - 12, Math.max(68 + body.r, py + drag.offsetY));
 
     drag.lastX = px;
     drag.lastY = py;
@@ -370,7 +348,6 @@ export function PhysicsSkillsFooter({
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
     dragRef.current = null;
-    awakeRef.current = true;
   };
 
   return (
@@ -405,7 +382,7 @@ export function PhysicsSkillsFooter({
                 onClick={handleCopyEmail}
                 aria-label={copied ? 'Email copied to clipboard' : 'Copy email address'}
                 className={cn(
-                  'inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#cbd5e1] bg-[#f8fafc] px-3.5 font-mono text-xs font-medium text-[#111318] transition-colors hover:border-[#1a73e8] hover:text-[#1967d2]',
+                  'inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#cbd5e1] bg-[#f8fafc] px-3.5 text-xs font-semibold text-[#111318] transition-colors hover:border-[#1a73e8] hover:text-[#1967d2]',
                   FOCUS_RING
                 )}
               >
@@ -458,7 +435,7 @@ export function PhysicsSkillsFooter({
           </div>
         </div>
 
-        {/* Interactive 2D Physics Tech-Stack Banner (#skills) */}
+        {/* Zero-Gravity Floating Tech-Stack Banner (#skills) */}
         <motion.section
           id="skills"
           aria-labelledby="skills-banner-heading"
@@ -470,7 +447,7 @@ export function PhysicsSkillsFooter({
         >
           <div
             ref={arenaRef}
-            className="relative min-h-[340px] w-full overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1a73e8] via-[#1765cc] to-[#114ca1] text-white shadow-[0_28px_64px_-28px_rgba(26,115,232,0.55)] select-none sm:min-h-[380px]"
+            className="relative min-h-[360px] w-full overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1a73e8] via-[#1765cc] to-[#114ca1] text-white shadow-[0_28px_64px_-28px_rgba(26,115,232,0.55)] select-none sm:min-h-[400px]"
           >
             {/* Top utility bar inside the banner */}
             <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-7 sm:pt-6">
@@ -480,10 +457,10 @@ export function PhysicsSkillsFooter({
                 </h3>
                 <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/25 bg-[#080a0f]/25 px-3.5 py-1.5 backdrop-blur-sm">
                   <span className="h-2 w-2 shrink-0 rounded-full bg-[#f28b82]" aria-hidden="true" />
-                  <p className="truncate font-mono text-xs text-white">
+                  <p className="truncate text-xs font-medium text-white">
                     {selectedToken
                       ? `${selectedToken.label} · ${selectedToken.evidence}`
-                      : 'Skills & Tools · Click or toss any badge to inspect project evidence'}
+                      : 'Skills & Tools · Grab, toss, or click any floating badge'}
                   </p>
                 </div>
               </div>
@@ -492,18 +469,15 @@ export function PhysicsSkillsFooter({
                 {!reduceMotion && (
                   <button
                     type="button"
-                    onClick={() => {
-                      setHasEntered(true);
-                      setDropTrigger((n) => n + 1);
-                    }}
-                    aria-label="Replay tool badge gravity drop"
+                    onClick={handleShuffle}
+                    aria-label="Scatter floating tool badges"
                     className={cn(
-                      'inline-flex h-10 items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-3.5 font-mono text-xs font-medium text-white transition-colors hover:bg-white/20',
+                      'inline-flex h-10 items-center gap-1.5 rounded-full border border-white/30 bg-white/12 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-white/22',
                       LIGHT_FOCUS_RING
                     )}
                   >
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Drop</span>
+                    <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Float</span>
                   </button>
                 )}
 
@@ -512,7 +486,7 @@ export function PhysicsSkillsFooter({
                   onClick={handleBackToTop}
                   aria-label="Back to top"
                   className={cn(
-                    'inline-flex h-10 items-center gap-1.5 rounded-full border border-white/30 bg-[#080a0f]/25 px-3.5 font-mono text-xs font-medium text-white transition-colors hover:bg-[#080a0f]/45',
+                    'inline-flex h-10 items-center gap-1.5 rounded-full border border-white/30 bg-[#080a0f]/25 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#080a0f]/45',
                     LIGHT_FOCUS_RING
                   )}
                 >
@@ -530,7 +504,7 @@ export function PhysicsSkillsFooter({
               &apos;AZMI
             </div>
 
-            {/* Physics Tokens (or Static Accessible Grid under prefers-reduced-motion) */}
+            {/* Floating Zero-Gravity Tokens (or Static Grid under prefers-reduced-motion) */}
             {reduceMotion ? (
               <div className="relative z-10 mx-auto grid max-w-4xl grid-cols-3 gap-3 px-5 pt-8 pb-20 sm:grid-cols-6 sm:px-7">
                 {tokens.map((token) => (
@@ -543,7 +517,7 @@ export function PhysicsSkillsFooter({
                       LIGHT_FOCUS_RING
                     )}
                   >
-                    <span className="font-mono text-xs font-bold text-[#1967d2]">
+                    <span className="font-display text-xs font-extrabold text-[#1967d2]">
                       {token.short}
                     </span>
                     <span className="mt-0.5 text-[11px] font-semibold">{token.label}</span>
@@ -576,20 +550,20 @@ export function PhysicsSkillsFooter({
                       onPointerCancel={(e) => handlePointerUp(idx, e)}
                       aria-label={`${token.label}: ${token.evidence}`}
                       style={{
-                        transform: `translate3d(${40 + (idx % 6) * 86}px, -120px, 0)`,
+                        transform: `translate3d(${40 + (idx % 6) * 90}px, ${110 + Math.floor(idx / 6) * 96}px, 0)`,
                         touchAction: 'none',
                       }}
                       className={cn(
-                        'absolute top-0 left-0 flex cursor-grab flex-col items-center justify-center rounded-full border-2 bg-white text-center shadow-[0_12px_26px_-10px_rgba(8,10,15,0.45)] active:cursor-grabbing',
+                        'absolute top-0 left-0 flex cursor-grab flex-col items-center justify-center rounded-full border-2 bg-white/95 text-center shadow-[0_14px_28px_-12px_rgba(8,10,15,0.42)] backdrop-blur-xs active:cursor-grabbing',
                         ringAccent,
                         active && 'ring-4 ring-[#f28b82]',
                         LIGHT_FOCUS_RING
                       )}
                     >
-                      <span className="font-mono text-xs leading-none font-bold sm:text-sm">
+                      <span className="font-display text-xs leading-none font-extrabold sm:text-sm">
                         {token.short}
                       </span>
-                      <span className="mt-0.5 max-w-[54px] truncate font-sans text-[11px] leading-none font-semibold text-[#111318]">
+                      <span className="mt-0.5 max-w-[54px] truncate text-[11px] leading-none font-semibold text-[#111318]">
                         {token.label.split(' ')[0]}
                       </span>
                     </button>
@@ -601,7 +575,7 @@ export function PhysicsSkillsFooter({
         </motion.section>
 
         {/* Minimal colophon */}
-        <div className="mt-6 flex flex-col items-start justify-between gap-2 font-mono text-xs text-[#525866] sm:flex-row sm:items-center">
+        <div className="mt-6 flex flex-col items-start justify-between gap-2 text-xs font-medium text-[#525866] sm:flex-row sm:items-center">
           <span>
             {name} · {affiliation} · {location}
           </span>
@@ -609,7 +583,7 @@ export function PhysicsSkillsFooter({
             href="#top"
             onClick={handleBackToTop}
             className={cn(
-              'inline-flex min-h-[36px] items-center font-medium text-[#111318] underline-offset-4 hover:text-[#1967d2] hover:underline',
+              'inline-flex min-h-[36px] items-center font-semibold text-[#111318] underline-offset-4 hover:text-[#1967d2] hover:underline',
               FOCUS_RING
             )}
           >
