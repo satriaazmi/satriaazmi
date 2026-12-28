@@ -231,6 +231,7 @@ export const VOLUNTEER: VolunteerEntry[] = [
     org: 'Universitas Diponegoro',
     start: 'Jul 2025',
     end: 'Oct 2025',
+    photoSrc: '/volunteer/01-pilmapres.webp',
     summary: ['Drafted the project roadmap and timeline for running PILMAPRES 2025.'],
   },
   {
@@ -241,6 +242,7 @@ export const VOLUNTEER: VolunteerEntry[] = [
     cause: 'Environment',
     start: 'Jun 2025',
     end: 'Aug 2025',
+    photoSrc: '/volunteer/02-ekspedisi-restorasi.webp',
     summary: ['Community service program to Karimun Jawa. Handled the grand launching and documentation.'],
   },
   {
@@ -250,6 +252,7 @@ export const VOLUNTEER: VolunteerEntry[] = [
     org: 'Himasta Undip',
     start: 'May 2025',
     end: 'Sep 2025',
+    photoSrc: '/volunteer/03-dokter-data.webp',
     summary: [
       'Ran the Data Analytics Olympiad (DAO): compiled the questions, worked with the judges, and hosted the final session.',
     ],
@@ -261,6 +264,7 @@ export const VOLUNTEER: VolunteerEntry[] = [
     org: 'Himasta Undip',
     start: 'May 2025',
     end: 'Oct 2025',
+    photoSrc: '/volunteer/04-sbs.webp',
     summary: ['Secured IDR 2.5 million in funding from corporate partners and local businesses.'],
   },
   {
@@ -271,6 +275,7 @@ export const VOLUNTEER: VolunteerEntry[] = [
     cause: 'Environment',
     start: 'Oct 2024',
     end: 'Present',
+    photoSrc: '/volunteer/05-sobat-laut.webp',
     summary: ['Managed MoUs, reports, letters, and the project management plan.'],
   },
   {
@@ -280,6 +285,7 @@ export const VOLUNTEER: VolunteerEntry[] = [
     cause: 'Education',
     start: 'Oct 2024',
     end: 'Jan 2025',
+    photoSrc: '/volunteer/06-mef.webp',
     summary: ['Served as secretary for the MANDAKU Education Fair.'],
   },
   {
@@ -290,6 +296,7 @@ export const VOLUNTEER: VolunteerEntry[] = [
     cause: 'Education',
     start: 'Jul 2023',
     end: 'Sep 2023',
+    photoSrc: '/volunteer/07-dyresstica.webp',
     summary: ['Managed event administration: proposals, letters, and MoUs.'],
   },
   {
@@ -300,6 +307,7 @@ export const VOLUNTEER: VolunteerEntry[] = [
     cause: 'Education',
     start: 'Sep 2022',
     end: 'Dec 2022',
+    photoSrc: '/volunteer/08-magnifesto.webp',
     summary: ["Designed the event's Instagram feed."],
   },
 ];

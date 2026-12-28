@@ -1,8 +1,14 @@
 'use client';
 
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+} from 'motion/react';
 import { ArrowUpRight, Camera } from 'lucide-react';
 import type {
   EducationEntry,
@@ -23,7 +29,6 @@ interface CredentialsBandProps {
 
 const FOCUS_RING =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
-const TAB_SPRING = { type: 'spring', stiffness: 380, damping: 32, mass: 0.78 } as const;
 const FLUID_EASE = [0.16, 1, 0.3, 1] as const;
 
 function DarkPhotoFrame({
@@ -31,12 +36,14 @@ function DarkPhotoFrame({
   slotFilename,
   label,
   tone = 'blue',
+  imgClassName,
   className,
 }: {
   photoSrc?: string;
   slotFilename?: string;
   label: string;
   tone?: 'blue' | 'red';
+  imgClassName?: string;
   className?: string;
 }) {
   return (
@@ -56,7 +63,10 @@ function DarkPhotoFrame({
           width={960}
           height={720}
           sizes="(min-width: 1024px) 340px, 90vw"
-          className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+          className={cn(
+            'h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]',
+            imgClassName
+          )}
         />
       ) : (
         <div className="flex h-full w-full flex-col justify-between p-3.5">
@@ -94,8 +104,66 @@ export function CredentialsBand({
   onTabChange,
 }: CredentialsBandProps) {
   const reduceMotion = useReducedMotion();
+  const leadershipRunwayRef = useRef<HTMLElement | null>(null);
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [leadershipProgress, setLeadershipProgress] = useState(0);
+
   const featuredVolunteer = volunteer.find((v) => v.featured);
   const otherVolunteer = volunteer.filter((v) => !v.featured);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  const pinnedMode = isDesktop && !reduceMotion;
+
+  const { scrollYProgress } = useScroll({
+    target: leadershipRunwayRef,
+    offset: ['start start', 'end end'],
+  });
+
+  // Automatically glide Organizations (0..0.46) -> Volunteer (0.46..1.0) on desktop scroll
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    if (!pinnedMode) return;
+    setLeadershipProgress(latest);
+    const nextTab: 'organizations' | 'volunteer' = latest >= 0.46 ? 'volunteer' : 'organizations';
+    if (nextTab !== activeTab) onTabChange(nextTab);
+  });
+
+  const jumpToLeadershipTab = useCallback(
+    (tab: 'organizations' | 'volunteer') => {
+      onTabChange(tab);
+      if (!pinnedMode || !leadershipRunwayRef.current) return;
+      const rect = leadershipRunwayRef.current.getBoundingClientRect();
+      const runwayTop = window.scrollY + rect.top;
+      const scrollRange = Math.max(
+        1,
+        leadershipRunwayRef.current.offsetHeight - window.innerHeight
+      );
+      const targetProgress = tab === 'organizations' ? 0.08 : 0.62;
+      window.scrollTo({
+        top: Math.round(runwayTop + scrollRange * targetProgress),
+        behavior: 'smooth',
+      });
+    },
+    [pinnedMode, onTabChange]
+  );
+
+  // Support external hash jumps (#volunteer) landing cleanly on Phase 2
+  useEffect(() => {
+    const onHash = () => {
+      if (!pinnedMode) return;
+      if (window.location.hash === '#volunteer') {
+        window.requestAnimationFrame(() => jumpToLeadershipTab('volunteer'));
+      }
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [pinnedMode, jumpToLeadershipTab]);
 
   return (
     <div className="space-y-16 pb-10 sm:space-y-20 sm:pb-16">
@@ -286,189 +354,240 @@ export function CredentialsBand({
         </section>
       </div>
 
-      {/* Row 2: Tabbed Organizations & Volunteer Switcher with visual photo headers */}
-      <motion.section
+      {/* Row 2: Scroll-Pinned Leadership & Community (Organizations -> auto-slides to Volunteer) */}
+      <section
+        ref={leadershipRunwayRef}
         id="organizations"
         aria-labelledby="orgs-volunteer-heading"
-        initial={reduceMotion ? false : { opacity: 0, y: 26 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.14 }}
-        transition={{ duration: 0.55, ease: FLUID_EASE }}
-        className="scroll-mt-24 rounded-3xl border border-line-strong bg-[#0c1019]/95 p-5 sm:p-8"
+        className={cn('relative scroll-mt-20', pinnedMode && 'lg:h-[235vh]')}
       >
-        <span id="volunteer" className="scroll-mt-24" aria-hidden="true" />
+        <span
+          id="volunteer"
+          className={cn(
+            'pointer-events-none absolute left-0 h-px w-px',
+            pinnedMode ? 'top-[36%]' : 'top-0 scroll-mt-24'
+          )}
+          aria-hidden="true"
+        />
 
-        <div className="mb-6 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2
-              id="orgs-volunteer-heading"
-              className="font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-[1.85rem]"
-            >
-              Leadership &amp; Community
-            </h2>
-            <p className="mt-1 text-sm text-ink-muted">
-              Campus governance, statistical consulting, and social impact programs
-            </p>
-          </div>
-
-          <LayoutGroup id="credentials-switcher">
-            <div
-              role="tablist"
-              aria-label="Organizations and volunteer records"
-              className="inline-flex self-start rounded-full border border-line-strong bg-[#080a0f] p-1"
-            >
-              {(
-                [
-                  { id: 'organizations', label: `Organizations (${organizations.length})` },
-                  { id: 'volunteer', label: `Volunteer (${volunteer.length})` },
-                ] as const
-              ).map((tab) => {
-                const selected = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => onTabChange(tab.id)}
-                    className={cn(
-                      'relative inline-flex min-h-[40px] items-center rounded-full px-4 text-xs font-semibold transition-colors',
-                      selected ? 'text-white' : 'text-ink-muted hover:text-ink',
-                      FOCUS_RING
-                    )}
-                  >
-                    {selected && (
-                      <motion.span
-                        layoutId="cred-tab-pill"
-                        aria-hidden="true"
-                        transition={reduceMotion ? { duration: 0 } : TAB_SPRING}
-                        className="absolute inset-0 rounded-full bg-[#1a73e8]"
-                      />
-                    )}
-                    <span className="relative z-10">{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </LayoutGroup>
-        </div>
-
-        <AnimatePresence mode="wait" initial={false}>
-          {activeTab === 'organizations' ? (
-            <motion.div
-              key="organizations"
-              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? undefined : { opacity: 0, y: -10 }}
-              transition={{ duration: 0.34, ease: FLUID_EASE }}
-              className="grid grid-cols-1 gap-5 lg:grid-cols-3"
-            >
-              {organizations.map((group, idx) => (
-                <div
-                  key={group.id}
-                  className="group flex flex-col rounded-2xl border border-line bg-[#111623] p-5 transition-colors hover:border-line-strong"
+        <div
+          className={cn(
+            pinnedMode && 'lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:pt-14'
+          )}
+        >
+          <div className="overflow-hidden rounded-3xl border border-line-strong bg-[#0c1019]/95 p-5 sm:p-7">
+            <div className="mb-5 flex flex-col gap-4 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2
+                  id="orgs-volunteer-heading"
+                  className="font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-[1.85rem]"
                 >
-                  <DarkPhotoFrame
-                    photoSrc={group.photoSrc}
-                    slotFilename={group.slotFilename}
-                    label={group.name}
-                    tone={idx === 1 ? 'red' : 'blue'}
-                    className="mb-4 aspect-[4/3] w-full"
-                  />
+                  Leadership &amp; Community
+                </h2>
+                <p className="mt-1 text-sm text-ink-muted">
+                  {pinnedMode
+                    ? 'Scroll down to slide from Organizations into Volunteer impact, then continue below.'
+                    : 'Campus governance, statistical consulting, and social impact programs'}
+                </p>
+              </div>
 
-                  <div className="mb-3 border-b border-line pb-3">
-                    <h3 className="font-display text-base font-bold text-ink">{group.name}</h3>
-                    <p className="mt-0.5 text-xs text-ink-muted">
-                      {group.place} · {group.span}
-                    </p>
-                  </div>
+              <div
+                role="tablist"
+                aria-label="Organizations and volunteer records"
+                className="inline-flex self-start rounded-full border border-line-strong bg-[#080a0f] p-1"
+              >
+                {(
+                  [
+                    { id: 'organizations', label: `Organizations (${organizations.length})` },
+                    { id: 'volunteer', label: `Volunteer (${volunteer.length})` },
+                  ] as const
+                ).map((tab) => {
+                  const selected = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => jumpToLeadershipTab(tab.id)}
+                      className={cn(
+                        'relative inline-flex min-h-[40px] items-center rounded-full px-4 text-xs font-semibold transition-all duration-300',
+                        selected
+                          ? 'bg-[#1a73e8] text-white shadow-sm'
+                          : 'text-ink-muted hover:text-ink',
+                        FOCUS_RING
+                      )}
+                    >
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-                  <ol className="space-y-4">
-                    {group.roles.map((role) => (
-                      <li key={`${group.id}-${role.title}`}>
-                        <div className="text-sm font-semibold text-ink">{role.title}</div>
-                        <div className="mt-0.5 text-xs font-medium text-accent">
-                          {role.start} - {role.end}
+            <div className="overflow-hidden">
+              <AnimatePresence mode="wait" initial={false}>
+                {activeTab === 'organizations' ? (
+                  <motion.div
+                    key="organizations"
+                    initial={reduceMotion ? false : { opacity: 0, x: -44 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={reduceMotion ? undefined : { opacity: 0, x: -44 }}
+                    transition={{ duration: 0.36, ease: FLUID_EASE }}
+                    className="grid grid-cols-1 gap-4 lg:grid-cols-3"
+                  >
+                    {organizations.map((group, idx) => (
+                      <div
+                        key={group.id}
+                        className="group flex flex-col rounded-2xl border border-line bg-[#111623] p-4 transition-colors hover:border-line-strong sm:p-5"
+                      >
+                        <DarkPhotoFrame
+                          photoSrc={group.photoSrc}
+                          slotFilename={group.slotFilename}
+                          label={group.name}
+                          tone={idx === 1 ? 'red' : 'blue'}
+                          className="mb-3.5 aspect-[4/3] w-full max-h-[168px]"
+                        />
+
+                        <div className="mb-3 border-b border-line pb-2.5">
+                          <h3 className="font-display text-base font-bold text-ink">
+                            {group.name}
+                          </h3>
+                          <p className="mt-0.5 text-xs text-ink-muted">
+                            {group.place} · {group.span}
+                          </p>
                         </div>
-                        <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-                          {role.summary}
-                        </p>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              ))}
-            </motion.div>
-          ) : (
-            <motion.div
-              key="volunteer"
-              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? undefined : { opacity: 0, y: -10 }}
-              transition={{ duration: 0.34, ease: FLUID_EASE }}
-              className="space-y-6"
-            >
-              {featuredVolunteer && (
-                <div className="group grid grid-cols-1 gap-5 rounded-2xl border border-[#8ab4f8]/30 bg-[#101c31] p-5 sm:p-6 lg:grid-cols-[260px_1fr] lg:items-center">
-                  <DarkPhotoFrame
-                    photoSrc={featuredVolunteer.photoSrc}
-                    slotFilename={featuredVolunteer.slotFilename}
-                    label="BaktiChampions Movement"
-                    tone="red"
-                    className="aspect-[4/3] w-full"
-                  />
 
-                  <div>
-                    <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                      <div>
-                        <h3 className="font-display text-lg font-bold text-ink">
-                          {featuredVolunteer.event}
-                        </h3>
-                        <p className="mt-0.5 text-sm font-medium text-accent">
-                          {featuredVolunteer.role} · {featuredVolunteer.org}
-                        </p>
+                        <ol className="space-y-3">
+                          {group.roles.map((role) => (
+                            <li key={`${group.id}-${role.title}`}>
+                              <div className="text-sm font-semibold text-ink">{role.title}</div>
+                              <div className="mt-0.5 text-xs font-medium text-accent">
+                                {role.start} - {role.end}
+                              </div>
+                              <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                                {role.summary}
+                              </p>
+                            </li>
+                          ))}
+                        </ol>
                       </div>
-                      <span className="text-xs font-medium text-ink-soft">
-                        {featuredVolunteer.start} - {featuredVolunteer.end}
-                      </span>
-                    </div>
-                    <ul className="mt-4 grid grid-cols-1 gap-2.5 text-sm leading-relaxed text-ink-soft sm:grid-cols-2">
-                      {featuredVolunteer.summary.map((line) => (
-                        <li key={line} className="flex gap-2">
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-red" />
-                          <span>{line}</span>
+                    ))}
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="volunteer"
+                    initial={reduceMotion ? false : { opacity: 0, x: 44 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={reduceMotion ? undefined : { opacity: 0, x: 44 }}
+                    transition={{ duration: 0.36, ease: FLUID_EASE }}
+                    className="space-y-3"
+                  >
+                    {featuredVolunteer && (
+                      <div className="group grid grid-cols-1 gap-3.5 rounded-2xl border border-[#8ab4f8]/30 bg-[#101c31] p-3.5 lg:grid-cols-[164px_1fr] lg:items-center">
+                        <DarkPhotoFrame
+                          photoSrc={featuredVolunteer.photoSrc}
+                          slotFilename={featuredVolunteer.slotFilename}
+                          label="BaktiChampions Movement"
+                          tone="red"
+                          className="aspect-[4/3] w-full"
+                        />
+
+                        <div>
+                          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
+                            <div>
+                              <h3 className="font-display text-base font-bold text-ink">
+                                {featuredVolunteer.event}
+                              </h3>
+                              <p className="text-xs font-medium text-accent">
+                                {featuredVolunteer.role} · {featuredVolunteer.org}
+                              </p>
+                            </div>
+                            <span className="text-xs font-medium text-ink-soft">
+                              {featuredVolunteer.start} - {featuredVolunteer.end}
+                            </span>
+                          </div>
+                          <ul className="mt-2 grid grid-cols-1 gap-1 text-xs leading-snug text-ink-soft sm:grid-cols-2">
+                            {featuredVolunteer.summary.map((line) => (
+                              <li key={line} className="flex gap-2">
+                                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-red" />
+                                <span>{line}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+
+                    <ol className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                      {otherVolunteer.map((entry, idx) => (
+                        <li
+                          key={entry.id}
+                          className="group flex flex-col overflow-hidden rounded-xl border border-line bg-[#111623] transition-colors hover:border-line-strong"
+                        >
+                          <DarkPhotoFrame
+                            photoSrc={entry.photoSrc}
+                            label={entry.event}
+                            tone={idx % 2 === 0 ? 'blue' : 'red'}
+                            imgClassName={
+                              entry.id === 'mef'
+                                ? 'object-[50%_18%]'
+                                : entry.id === 'sobat-laut'
+                                  ? 'object-[50%_65%]'
+                                  : undefined
+                            }
+                            className="h-32 w-full rounded-none border-0 border-b border-white/10 lg:h-[112px]"
+                          />
+                          <div className="flex flex-1 flex-col p-2.5">
+                            <div className="flex items-center justify-between gap-2 text-[11px] text-ink-muted">
+                              <span className="truncate font-medium text-accent">{entry.role}</span>
+                              <span className="shrink-0">{entry.start.split(' ').pop()}</span>
+                            </div>
+                            <h4 className="mt-0.5 line-clamp-1 font-display text-sm font-bold text-ink">
+                              {entry.event}
+                            </h4>
+                            {entry.summary[0] && (
+                              <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-ink-muted">
+                                {entry.summary[0]}
+                              </p>
+                            )}
+                          </div>
                         </li>
                       ))}
-                    </ul>
-                  </div>
-                </div>
-              )}
+                    </ol>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
-              <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {otherVolunteer.map((entry) => (
-                  <li
-                    key={entry.id}
-                    className="rounded-xl border border-line bg-[#111623] p-4 transition-colors hover:border-line-strong"
-                  >
-                    <div className="text-xs text-ink-muted">
-                      {entry.start} - {entry.end}
-                    </div>
-                    <h4 className="mt-1.5 font-display text-sm font-bold text-ink">
-                      {entry.event}
-                    </h4>
-                    <div className="mt-0.5 text-xs font-medium text-accent">{entry.role}</div>
-                    {entry.summary[0] && (
-                      <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-                        {entry.summary[0]}
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.section>
+            {/* Live phase sequence progress meter */}
+            <div className="mt-4 flex items-center gap-4 border-t border-line pt-3 text-xs font-semibold text-ink-muted">
+              <span className="shrink-0 text-ink">
+                {activeTab === 'organizations'
+                  ? `ORGANIZATIONS · ${String(organizations.length).padStart(2, '0')} BODIES`
+                  : `VOLUNTEER · ${String(volunteer.length).padStart(2, '0')} PROGRAMS`}
+              </span>
+              <div className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-[#4285f4] transition-all duration-150 ease-out"
+                  style={{
+                    width: pinnedMode
+                      ? `${Math.max(14, Math.round(leadershipProgress * 100))}%`
+                      : activeTab === 'organizations'
+                        ? '45%'
+                        : '100%',
+                  }}
+                />
+              </div>
+              <span className="hidden shrink-0 sm:inline">
+                {activeTab === 'organizations'
+                  ? 'SCROLL DOWN -> NEXT: VOLUNTEER'
+                  : 'END OF LEADERSHIP · CONTINUE SCROLLING'}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
